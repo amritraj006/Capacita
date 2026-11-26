@@ -22,17 +22,7 @@ export const clearStoredTokens = () => {
   localStorage.removeItem('capacita_user')
 }
 
-let isRefreshing = false
-let refreshSubscribers = []
-
-const subscribeTokenRefresh = (callback) => {
-  refreshSubscribers.push(callback)
-}
-
-const onRefreshed = (newAccessToken) => {
-  refreshSubscribers.forEach((callback) => callback(newAccessToken))
-  refreshSubscribers = []
-}
+let refreshPromise = null
 
 export async function apiClient(endpoint, options = {}) {
   const { access, refresh } = getStoredTokens()
@@ -56,44 +46,33 @@ export async function apiClient(endpoint, options = {}) {
 
   // Token expired: attempt automatic refresh
   if (response.status === 401 && refresh && !endpoint.includes('/accounts/token/refresh/')) {
-    if (!isRefreshing) {
-      isRefreshing = true
-      try {
+    if (!refreshPromise) {
+      refreshPromise = (async () => {
         const refreshResponse = await fetch(`${BASE_URL}/accounts/token/refresh/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refresh }),
         })
 
-        if (refreshResponse.ok) {
-          const refreshData = await refreshResponse.json()
-          const newAccess = refreshData.access
-          const newRefresh = refreshData.refresh || refresh
-          setStoredTokens(newAccess, newRefresh)
-          isRefreshing = false
-          onRefreshed(newAccess)
-        } else {
-          isRefreshing = false
-          clearStoredTokens()
-          window.dispatchEvent(new CustomEvent('auth:expired'))
-          return response
-        }
-      } catch (err) {
-        isRefreshing = false
-        clearStoredTokens()
-        window.dispatchEvent(new CustomEvent('auth:expired'))
-        return response
-      }
+        if (!refreshResponse.ok) throw new Error('Token refresh failed')
+        const refreshData = await refreshResponse.json()
+        const newAccess = refreshData.access
+        setStoredTokens(newAccess, refreshData.refresh || refresh)
+        return newAccess
+      })().finally(() => {
+        refreshPromise = null
+      })
     }
 
-    // Wait for the new token and retry the original request
-    return new Promise((resolve) => {
-      subscribeTokenRefresh(async (newAccessToken) => {
-        config.headers['Authorization'] = `Bearer ${newAccessToken}`
-        const retryResponse = await fetch(`${BASE_URL}${endpoint}`, config)
-        resolve(retryResponse)
-      })
-    })
+    try {
+      const newAccessToken = await refreshPromise
+      config.headers['Authorization'] = `Bearer ${newAccessToken}`
+      return fetch(`${BASE_URL}${endpoint}`, config)
+    } catch {
+      clearStoredTokens()
+      window.dispatchEvent(new CustomEvent('auth:expired'))
+      return response
+    }
   }
 
   return response

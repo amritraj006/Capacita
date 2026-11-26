@@ -1,5 +1,7 @@
 import { apiClient } from './client'
 
+const TRAINING_PROGRAMS_ENDPOINT = '/training/programs/'
+
 export const trainingApi = {
   async getTrainingPrograms(params = {}) {
     const query = new URLSearchParams()
@@ -7,20 +9,20 @@ export const trainingApi = {
     if (params.status) query.append('status', params.status)
     if (params.ordering) query.append('ordering', params.ordering)
 
-    const endpoint = `/training/${query.toString() ? `?${query.toString()}` : ''}`
+    const endpoint = `${TRAINING_PROGRAMS_ENDPOINT}${query.toString() ? `?${query.toString()}` : ''}`
     const res = await apiClient(endpoint)
     if (!res.ok) throw new Error('Failed to fetch training programs')
     return res.json()
   },
 
   async getTrainingProgram(id) {
-    const res = await apiClient(`/training/${id}/`)
+    const res = await apiClient(`${TRAINING_PROGRAMS_ENDPOINT}${id}/`)
     if (!res.ok) throw new Error('Failed to fetch training program details')
     return res.json()
   },
 
   async createTrainingProgram(data) {
-    const res = await apiClient('/training/', {
+    const res = await apiClient(TRAINING_PROGRAMS_ENDPOINT, {
       method: 'POST',
       body: JSON.stringify(data),
     })
@@ -33,7 +35,7 @@ export const trainingApi = {
   },
 
   async updateTrainingProgram(id, data) {
-    const res = await apiClient(`/training/${id}/`, {
+    const res = await apiClient(`${TRAINING_PROGRAMS_ENDPOINT}${id}/`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     })
@@ -46,7 +48,7 @@ export const trainingApi = {
   },
 
   async deleteTrainingProgram(id) {
-    const res = await apiClient(`/training/${id}/`, {
+    const res = await apiClient(`${TRAINING_PROGRAMS_ENDPOINT}${id}/`, {
       method: 'DELETE',
     })
     if (!res.ok) throw new Error('Failed to delete training program')
@@ -54,13 +56,13 @@ export const trainingApi = {
   },
 
   async getProgramEnrollments(id) {
-    const res = await apiClient(`/training/${id}/enrollments/`)
+    const res = await apiClient(`${TRAINING_PROGRAMS_ENDPOINT}${id}/enrollments/`)
     if (!res.ok) throw new Error('Failed to fetch program enrollments')
     return res.json()
   },
 
   async bulkEnroll(id, data) {
-    const res = await apiClient(`/training/${id}/bulk_enroll/`, {
+    const res = await apiClient(`${TRAINING_PROGRAMS_ENDPOINT}${id}/bulk_enroll/`, {
       method: 'POST',
       body: JSON.stringify(data),
     })
