@@ -6,7 +6,7 @@ Capacita is a full-stack Learning Management and Capacity Building Portal built 
 
 ## Key Features by Role
 
-Capacita is strictly structured around three user roles—**Admin**, **Trainer**, and **Employee**—with server-side role-based access control (RBAC) enforced across all APIs.
+Capacita is structured around three user roles—**Admin**, **Trainer**, and **Employee**—with server-side role-based access control (RBAC) enforced across all APIs.
 
 ### 1. Administrator (`ADMIN`)
 - **Admin Dashboard:** Real-time database metrics for total employees, departments, courses, training programs, active enrollments, completed programs, and recent platform activities.
