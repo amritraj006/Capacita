@@ -11,11 +11,12 @@ export function Header({
   roleName,
   displayName,
   userInitials,
+  onOpenProfile,
   onChangePassword,
   onLogout,
 }) {
   return (
-    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+    <header className="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20 shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -37,6 +38,7 @@ export function Header({
           roleName={roleName}
           displayName={displayName}
           userInitials={userInitials}
+          onOpenProfile={onOpenProfile}
           onChangePassword={onChangePassword}
           onLogout={onLogout}
         />

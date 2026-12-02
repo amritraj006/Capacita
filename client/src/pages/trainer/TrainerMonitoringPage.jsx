@@ -67,7 +67,7 @@ export function TrainerMonitoringPage() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-6 ">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 mb-2">
@@ -85,7 +85,7 @@ export function TrainerMonitoringPage() {
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition shadow-xs disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition  disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh Trainees
@@ -112,16 +112,16 @@ export function TrainerMonitoringPage() {
             <span className="text-[11px] text-emerald-600/80">Fully certified</span>
           </div>
 
-          <div className="bg-indigo-50/50 border border-indigo-200/60 rounded-lg p-4">
-            <span className="text-xs font-medium text-indigo-700">Cohort Avg Progress</span>
-            <p className="text-2xl font-semibold text-indigo-900 mt-2">{avgProgress}%</p>
-            <span className="text-[11px] text-indigo-600/80">Curriculum completion rate</span>
+          <div className="bg-blue-50/50 border border-blue-200/60 rounded-lg p-4">
+            <span className="text-xs font-medium text-blue-700">Cohort Avg Progress</span>
+            <p className="text-2xl font-semibold text-blue-900 mt-2">{avgProgress}%</p>
+            <span className="text-[11px] text-blue-600/80">Curriculum completion rate</span>
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -129,7 +129,7 @@ export function TrainerMonitoringPage() {
             placeholder="Search by name, ID or email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50/50"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50/50"
           />
         </div>
 
@@ -138,7 +138,7 @@ export function TrainerMonitoringPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white text-slate-700"
+            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
           >
             <option value="ALL">All Statuses</option>
             <option value="ENROLLED">Enrolled</option>
@@ -158,7 +158,7 @@ export function TrainerMonitoringPage() {
       )}
 
       {/* Trainees Table */}
-      <div className="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-400">Loading assigned trainees...</div>
         ) : filteredEnrollments.length === 0 ? (
@@ -214,7 +214,7 @@ export function TrainerMonitoringPage() {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5 font-medium text-slate-800 max-w-xs truncate">
                           {enr.course_details ? (
-                            <BookOpen className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                            <BookOpen className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                           ) : (
                             <GraduationCap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           )}
@@ -235,7 +235,7 @@ export function TrainerMonitoringPage() {
                         <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                           <div
                             className={`h-full transition-all duration-300 ${
-                              isCompleted ? 'bg-emerald-500' : 'bg-indigo-600'
+                              isCompleted ? 'bg-emerald-500' : 'bg-blue-600'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -248,7 +248,7 @@ export function TrainerMonitoringPage() {
                             isCompleted
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : enr.status === 'IN_PROGRESS'
-                              ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
                               : 'bg-amber-50 text-amber-700 border border-amber-200'
                           }`}
                         >

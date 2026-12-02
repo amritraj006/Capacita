@@ -92,6 +92,20 @@ export const authApi = {
     return res.json()
   },
 
+  async updateProfile(profileData) {
+    const res = await apiClient('/accounts/me/', {
+      method: 'PATCH',
+      body: JSON.stringify(profileData),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      const err = Object.values(data)[0]
+      throw new Error(Array.isArray(err) ? err[0] : err || 'Failed to update profile')
+    }
+    localStorage.setItem('capacita_user', JSON.stringify(data))
+    return data
+  },
+
   async changePassword(oldPassword, newPassword, confirmPassword) {
     const res = await apiClient('/accounts/password/change/', {
       method: 'POST',

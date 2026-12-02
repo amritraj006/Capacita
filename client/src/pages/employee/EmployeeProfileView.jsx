@@ -104,7 +104,7 @@ export function EmployeeProfileView() {
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">
             My Employee Profile
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -123,7 +123,7 @@ export function EmployeeProfileView() {
       </div>
 
       {loading ? (
-        <div className="p-8 bg-white rounded-xl border border-slate-200 space-y-4">
+        <div className="p-8 bg-white rounded-lg border border-slate-200 space-y-4">
           <Skeleton className="h-14 w-14 rounded-full" />
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-4 w-72" />
@@ -182,7 +182,7 @@ export function EmployeeProfileView() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-slate-600" />
@@ -203,13 +203,13 @@ export function EmployeeProfileView() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-xl border border-slate-200 bg-white">
+                <div className="p-4 rounded-lg border border-slate-200 bg-white">
                   <span className="text-slate-400 block mb-1">Corporate Designation</span>
                   <span className="text-sm font-semibold text-slate-800">
                     {profile?.designation || 'Specialist'}
                   </span>
                 </div>
-                <div className="p-4 rounded-xl border border-slate-200 bg-white">
+                <div className="p-4 rounded-lg border border-slate-200 bg-white">
                   <span className="text-slate-400 block mb-1">Account Permissions</span>
                   <span className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />

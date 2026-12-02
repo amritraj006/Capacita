@@ -191,10 +191,10 @@ export function CourseCatalogManagement() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-6 ">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 mb-2">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Curriculum Management</span>
             </div>
@@ -210,14 +210,14 @@ export function CourseCatalogManagement() {
             <button
               onClick={loadCourses}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition  disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             <button
               onClick={openCreateCourse}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition "
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Course</span>
@@ -227,7 +227,7 @@ export function CourseCatalogManagement() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -235,7 +235,7 @@ export function CourseCatalogManagement() {
             placeholder="Search by course code, title, or category..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50/50"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50/50"
           />
         </div>
 
@@ -244,7 +244,7 @@ export function CourseCatalogManagement() {
           <select
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white text-slate-700"
+            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
           >
             <option value="ALL">All Proficiency Levels</option>
             <option value="BEGINNER">Beginner</option>
@@ -264,11 +264,11 @@ export function CourseCatalogManagement() {
       {/* Courses List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
+          <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-lg border border-slate-200">
             Loading course catalog...
           </div>
         ) : filteredCourses.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+          <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
             <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-slate-800">No Courses Found</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -283,19 +283,19 @@ export function CourseCatalogManagement() {
             return (
               <div
                 key={c.id}
-                className="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-xs hover:border-slate-300 transition"
+                className="bg-white border border-slate-200/90 rounded-lg overflow-hidden  hover:border-slate-300 transition"
               >
                 <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-indigo-700 uppercase tracking-wider font-mono">
+                      <span className="text-xs font-bold text-blue-700 uppercase tracking-wider font-mono">
                         {c.code}
                       </span>
                       <span className="text-xs text-slate-300">&bull;</span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
                         {c.category}
                       </span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">
                         {c.level}
                       </span>
                       <span
@@ -334,7 +334,7 @@ export function CourseCatalogManagement() {
 
                     <button
                       onClick={() => openAddModuleModal(c)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-medium transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-medium transition"
                     >
                       <FilePlus className="w-3.5 h-3.5" />
                       <span>Add Module</span>
@@ -383,7 +383,7 @@ export function CourseCatalogManagement() {
                           className="bg-white border border-slate-200/80 rounded-lg p-3 flex items-center justify-between text-xs"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-[11px]">
+                            <span className="w-6 h-6 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-[11px]">
                               {m.order}
                             </span>
                             <div>
@@ -410,7 +410,7 @@ export function CourseCatalogManagement() {
       {/* Create Course Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <h2 className="text-sm font-semibold text-slate-900">
                 {editingCourse ? `Edit Course: ${editingCourse.code}` : 'Create New Course'}
@@ -440,7 +440,7 @@ export function CourseCatalogManagement() {
                     placeholder="e.g. CS-201"
                     value={courseForm.code}
                     onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -450,7 +450,7 @@ export function CourseCatalogManagement() {
                   <select
                     value={courseForm.level}
                     onChange={(e) => setCourseForm({ ...courseForm, level: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="BEGINNER">Beginner</option>
                     <option value="INTERMEDIATE">Intermediate</option>
@@ -468,7 +468,7 @@ export function CourseCatalogManagement() {
                   placeholder="e.g. Distributed Cloud Architectures"
                   value={courseForm.title}
                   onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -481,7 +481,7 @@ export function CourseCatalogManagement() {
                     placeholder="e.g. Software Engineering"
                     value={courseForm.category}
                     onChange={(e) => setCourseForm({ ...courseForm, category: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -492,7 +492,7 @@ export function CourseCatalogManagement() {
                     min="0.5"
                     value={courseForm.duration_hours}
                     onChange={(e) => setCourseForm({ ...courseForm, duration_hours: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -506,7 +506,7 @@ export function CourseCatalogManagement() {
                   placeholder="Summary of course curriculum and learning outcomes..."
                   value={courseForm.description}
                   onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -521,7 +521,7 @@ export function CourseCatalogManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : editingCourse ? 'Save Changes' : 'Create Course'}
                 </button>
@@ -534,7 +534,7 @@ export function CourseCatalogManagement() {
       {/* Add Module Modal */}
       {showAddModuleModal && selectedCourseForModule && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Add Learning Module</h2>
@@ -564,7 +564,7 @@ export function CourseCatalogManagement() {
                   placeholder="e.g. Module 1: Introduction to Zero Trust"
                   value={moduleForm.title}
                   onChange={(e) => setModuleForm({ ...moduleForm, title: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -575,7 +575,7 @@ export function CourseCatalogManagement() {
                   <select
                     value={moduleForm.content_type}
                     onChange={(e) => setModuleForm({ ...moduleForm, content_type: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="TEXT">Text Content</option>
                     <option value="VIDEO">Video Stream URL</option>
@@ -591,7 +591,7 @@ export function CourseCatalogManagement() {
                     min="1"
                     value={moduleForm.order}
                     onChange={(e) => setModuleForm({ ...moduleForm, order: parseInt(e.target.value) || 1 })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -625,7 +625,7 @@ export function CourseCatalogManagement() {
                   }
                   value={moduleForm.content_data}
                   onChange={(e) => setModuleForm({ ...moduleForm, content_data: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
                   required={!moduleForm.file}
                 />
               </div>
@@ -641,7 +641,7 @@ export function CourseCatalogManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                 >
                   {submitting ? 'Adding...' : 'Save Module'}
                 </button>

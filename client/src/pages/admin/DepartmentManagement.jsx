@@ -146,7 +146,7 @@ export function DepartmentManagement() {
         <div>
           <div className="flex items-center gap-2">
             <Building2 className="h-6 w-6 text-slate-800" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900">
               Department Management
             </h1>
           </div>
@@ -225,9 +225,9 @@ export function DepartmentManagement() {
                     <button
                       type="button"
                       onClick={() => handleViewMembers(dept)}
-                      className="inline-flex items-center gap-1.5 text-xs text-indigo-700 hover:underline font-medium"
+                      className="inline-flex items-center gap-1.5 text-xs text-blue-700 hover:underline font-medium"
                     >
-                      <Users className="h-3.5 w-3.5 text-indigo-500" />
+                      <Users className="h-3.5 w-3.5 text-blue-500" />
                       {dept.employees_count} employees
                     </button>
                   </TableCell>

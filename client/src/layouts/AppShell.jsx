@@ -50,6 +50,7 @@ export function AppShell({
           roleName={currentRoleConfig.roleName}
           displayName={displayName}
           userInitials={userInitials}
+          onOpenProfile={() => onNavItemClick?.('my-profile', 'My Profile')}
           onChangePassword={() => setPasswordModalOpen(true)}
           onLogout={logout}
         />

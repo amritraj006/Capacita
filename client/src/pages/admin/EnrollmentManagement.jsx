@@ -167,10 +167,10 @@ export function EnrollmentManagement() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-6 ">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 mb-2">
               <UserCheck className="w-3.5 h-3.5" />
               <span>Institutional Enrollment Administration</span>
             </div>
@@ -186,14 +186,14 @@ export function EnrollmentManagement() {
             <button
               onClick={loadEnrollments}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition  disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             <button
               onClick={handleOpenModal}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition "
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Enroll Employee</span>
@@ -236,7 +236,7 @@ export function EnrollmentManagement() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -244,7 +244,7 @@ export function EnrollmentManagement() {
             placeholder="Search employee, email, ID, or course..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50/50"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50/50"
           />
         </div>
 
@@ -253,7 +253,7 @@ export function EnrollmentManagement() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white text-slate-700"
+            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
           >
             <option value="ALL">All Statuses</option>
             <option value="ENROLLED">Enrolled</option>
@@ -265,7 +265,7 @@ export function EnrollmentManagement() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white text-slate-700"
+            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
           >
             <option value="ALL">All Enrollment Types</option>
             <option value="MANDATORY">Mandatory</option>
@@ -283,7 +283,7 @@ export function EnrollmentManagement() {
       )}
 
       {/* Enrollments Table */}
-      <div className="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs text-slate-400">Loading enrollment records...</div>
         ) : filteredEnrollments.length === 0 ? (
@@ -333,7 +333,7 @@ export function EnrollmentManagement() {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5 font-medium text-slate-800 max-w-xs truncate">
                           {enr.course_details ? (
-                            <BookOpen className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                            <BookOpen className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                           ) : (
                             <GraduationCap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           )}
@@ -366,7 +366,7 @@ export function EnrollmentManagement() {
                         <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                           <div
                             className={`h-full transition-all duration-300 ${
-                              isCompleted ? 'bg-emerald-500' : 'bg-indigo-600'
+                              isCompleted ? 'bg-emerald-500' : 'bg-blue-600'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -377,7 +377,7 @@ export function EnrollmentManagement() {
                         <select
                           value={enr.status}
                           onChange={(e) => handleStatusChange(enr.id, e.target.value)}
-                          className="text-xs border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-700"
+                          className="text-xs border border-slate-200 rounded px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-700"
                         >
                           <option value="ENROLLED">ENROLLED</option>
                           <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -411,7 +411,7 @@ export function EnrollmentManagement() {
       {/* Enroll Employee Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <h2 className="text-sm font-semibold text-slate-900">Enroll Employee in Learning Track</h2>
               <button
@@ -437,7 +437,7 @@ export function EnrollmentManagement() {
                 <select
                   value={formData.employee_id}
                   onChange={(e) => setFormData({ ...formData, employee_id: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   required
                 >
                   <option value="">-- Choose an employee --</option>
@@ -459,7 +459,7 @@ export function EnrollmentManagement() {
                     onClick={() => setFormData({ ...formData, target_type: 'COURSE', program_id: '' })}
                     className={`p-2.5 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 transition ${
                       formData.target_type === 'COURSE'
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
                         : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                     }`}
                   >
@@ -472,7 +472,7 @@ export function EnrollmentManagement() {
                     onClick={() => setFormData({ ...formData, target_type: 'PROGRAM', course_id: '' })}
                     className={`p-2.5 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 transition ${
                       formData.target_type === 'PROGRAM'
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
                         : 'border-slate-200 hover:bg-slate-50 text-slate-600'
                     }`}
                   >
@@ -486,7 +486,7 @@ export function EnrollmentManagement() {
                     <select
                       value={formData.course_id}
                       onChange={(e) => setFormData({ ...formData, course_id: e.target.value })}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                       required
                     >
                       <option value="">-- Choose course to enroll --</option>
@@ -502,7 +502,7 @@ export function EnrollmentManagement() {
                     <select
                       value={formData.program_id}
                       onChange={(e) => setFormData({ ...formData, program_id: e.target.value })}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                       required
                     >
                       <option value="">-- Choose training cohort program --</option>
@@ -523,7 +523,7 @@ export function EnrollmentManagement() {
                 <select
                   value={formData.enrollment_type}
                   onChange={(e) => setFormData({ ...formData, enrollment_type: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                 >
                   <option value="MANDATORY">Mandatory (Compliance / Core Requirement)</option>
                   <option value="VOLUNTARY">Voluntary (Elective Professional Growth)</option>
@@ -541,7 +541,7 @@ export function EnrollmentManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                 >
                   {submitting ? 'Enrolling...' : 'Confirm Enrollment'}
                 </button>

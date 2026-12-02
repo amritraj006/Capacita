@@ -86,10 +86,8 @@ export function LoginPage() {
           mode === 'trainer-apply' ? 'sm:max-w-xl' : 'sm:max-w-md'
         }`}
       >
-        <div className="inline-flex h-11 w-11 rounded-xl bg-blue-600 text-white items-center justify-center font-bold text-lg shadow-2xs">
-          C
-        </div>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">
+        <img src="/logo.svg" alt="Capacita" className="h-10 w-10 mx-auto object-contain" />
+        <h1 className="mt-3.5 text-xl font-semibold tracking-tight text-slate-900">
           {mode === 'login'
             ? 'Sign in to Capacita'
             : mode === 'register'
@@ -104,11 +102,11 @@ export function LoginPage() {
       </div>
 
       <div
-        className={`mt-6 sm:mx-auto sm:w-full ${
+        className={`mt-5 sm:mx-auto sm:w-full ${
           mode === 'trainer-apply' ? 'sm:max-w-xl' : 'sm:max-w-md'
         }`}
       >
-        <div className="bg-white py-7 px-6 shadow-xs border border-slate-200 rounded-2xl sm:px-8">
+        <div className="bg-white py-6 px-6 border border-slate-200 rounded-lg sm:px-8">
           {mode !== 'trainer-apply' && (
             <div className="flex rounded-lg bg-slate-100 p-1 mb-6 text-xs font-semibold">
               <button

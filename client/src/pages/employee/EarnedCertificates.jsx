@@ -20,7 +20,7 @@ function StatusBadge({ status }) {
 
 function CertificatePrintView({ cert }) {
   return (
-    <div className="certificate-print-view p-10 text-center border-4 border-slate-700 rounded-2xl max-w-2xl mx-auto font-serif">
+    <div className="certificate-print-view p-10 text-center border-4 border-slate-700 rounded-lg max-w-2xl mx-auto font-serif">
       <div className="mb-6">
         <div className="text-2xl font-bold tracking-wide text-slate-900">CAPACITA</div>
         <div className="text-xs text-slate-400 tracking-widest uppercase mt-0.5">Digital Capacity Building Portal</div>
@@ -95,7 +95,7 @@ export function EarnedCertificates() {
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+      <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
         <AlertCircle size={16} /> {error}
       </div>
     )
@@ -117,7 +117,7 @@ export function EarnedCertificates() {
         </div>
 
         {certificates.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-14 text-center">
+          <div className="bg-white border border-slate-200 rounded-lg p-14 text-center">
             <Award size={40} className="mx-auto mb-4 text-slate-200" />
             <p className="text-slate-500 text-sm font-medium">No certificates earned yet</p>
             <p className="text-xs text-slate-400 mt-1">Complete a course or training programme to earn your first certificate.</p>
@@ -125,12 +125,12 @@ export function EarnedCertificates() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {certificates.map(cert => (
-              <div key={cert.id} className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+              <div key={cert.id} className="bg-white border border-slate-200 rounded-lg overflow-hidden">
                 {/* Top bar */}
                 <div className="h-1.5 w-full bg-gradient-to-r from-slate-700 to-slate-500" />
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center">
                       <Award size={20} className="text-slate-500" />
                     </div>
                     <StatusBadge status={cert.status} />

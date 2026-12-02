@@ -225,7 +225,7 @@ export function EmployeeManagement() {
         <div>
           <div className="flex items-center gap-2">
             <Users className="h-6 w-6 text-slate-800" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900">
               Employee Directory & Accounts
             </h1>
           </div>

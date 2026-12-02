@@ -29,11 +29,11 @@ export function TrainerPendingPage({ onLogout, onRefresh }) {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-lg shadow-sm p-6 sm:p-8 space-y-6">
         {/* Status Header */}
         <div className="text-center space-y-2 pb-6 border-b border-slate-100">
-          <div className="inline-flex h-14 w-14 rounded-2xl bg-amber-50 text-amber-600 items-center justify-center mb-2 border border-amber-200/70 shadow-xs">
-            <Clock className="h-7 w-7 animate-pulse" />
+          <div className="inline-flex h-14 w-14 rounded-lg bg-amber-50 text-amber-600 items-center justify-center mb-2 border border-amber-200/70 ">
+            <Clock className="h-7 w-7 " />
           </div>
           <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 tracking-wide uppercase">
             Application Under Administrative Review
@@ -53,7 +53,7 @@ export function TrainerPendingPage({ onLogout, onRefresh }) {
               Submitted Application Summary
             </h2>
 
-            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:p-5 space-y-3.5 text-xs">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-4 sm:p-5 space-y-3.5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-200/60">
                 <div className="flex items-center gap-2 text-slate-700">
                   <User className="w-4 h-4 text-slate-400 shrink-0" />
@@ -106,7 +106,7 @@ export function TrainerPendingPage({ onLogout, onRefresh }) {
             type="button"
             onClick={fetchApplication}
             disabled={refreshing}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition shadow-xs disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition  disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             Check Application Status

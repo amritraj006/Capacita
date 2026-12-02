@@ -1,87 +1,45 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import {
-  Users,
-  Building2,
-  BookOpen,
-  GraduationCap,
-  UserCheck,
-  CheckCircle,
-  Award,
-  Activity,
-  LayoutDashboard,
-} from 'lucide-react'
 import { dashboardApi } from '../../api/dashboard'
 import {
   PageHeader,
-  StatCard,
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
+  Badge,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
   Skeleton,
   ErrorState,
   EmptyState,
 } from '../../design-system'
 
-function RecentActivitiesCard({ activities }) {
+function SummaryCell({ label, value, sublabel, onClick }) {
   return (
-    <Card>
-      <CardHeader className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-blue-600" />
-          <div>
-            <CardTitle>Recent Training Activities</CardTitle>
-            <CardDescription>Latest enrollment, assessment, and certification events</CardDescription>
-          </div>
-        </div>
-        <span className="text-xs text-slate-400">Latest records</span>
-      </CardHeader>
-
-      {activities && activities.length > 0 ? (
-        <div className="divide-y divide-slate-100">
-          {activities.map((act) => (
-            <div
-              key={act.id}
-              className="px-6 py-3.5 hover:bg-slate-50/70 transition-colors flex items-start gap-3"
-            >
-              <span className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
-                {act.type === 'CERTIFICATE' ? (
-                  <Award className="h-4 w-4 text-blue-600" />
-                ) : act.type === 'ASSESSMENT' ? (
-                  <CheckCircle className="h-4 w-4 text-emerald-600" />
-                ) : (
-                  <BookOpen className="h-4 w-4 text-blue-600" />
-                )}
-              </span>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-800 truncate">{act.title}</p>
-                  {act.timestamp && (
-                    <span className="text-[11px] text-slate-400 shrink-0">
-                      {new Date(act.timestamp).toLocaleDateString([], {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-slate-500 mt-0.5">{act.description}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="p-8">
-          <EmptyState
-            icon={Activity}
-            title="No Training Activity Yet"
-            description="Enrollments, completions, and certifications will appear here as activity occurs."
-          />
-        </div>
-      )}
-    </Card>
+    <div
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onClick()
+              }
+            }
+          : undefined
+      }
+      className={`px-4 py-3.5 ${onClick ? 'cursor-pointer hover:bg-slate-50/80 transition-colors' : ''}`}
+    >
+      <p className="text-xs font-medium text-slate-500 truncate">{label}</p>
+      <p className="text-xl font-semibold text-slate-900 mt-1 tabular-nums">{value}</p>
+      {sublabel && <p className="text-[11px] text-slate-400 mt-0.5 truncate">{sublabel}</p>}
+    </div>
   )
 }
 
@@ -109,14 +67,10 @@ export function AdminDashboard({ onNavigate }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-14 w-72" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-xl" />
-          ))}
-        </div>
-        <Skeleton className="h-64 w-full rounded-xl" />
+      <div className="space-y-5">
+        <Skeleton className="h-12 w-64" />
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     )
   }
@@ -136,65 +90,114 @@ export function AdminDashboard({ onNavigate }) {
   } = data || {}
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        icon={LayoutDashboard}
-        title="Admin Dashboard"
-        description="Organization-wide training, enrollment, and completion overview"
+        title="Administration Overview"
+        description="Organization-wide training, enrollment, and completion metrics."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard
-          label="Total Employees"
+      {/* Unified Summary Strip */}
+      <div className="bg-white border border-slate-200 rounded-lg grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+        <SummaryCell
+          label="Employees"
           value={total_employees}
-          sublabel="Registered employee accounts"
-          icon={Users}
-          accent="blue"
+          sublabel="Registered accounts"
           onClick={onNavigate ? () => onNavigate('employees', 'Employees') : undefined}
         />
-        <StatCard
-          label="Total Departments"
+        <SummaryCell
+          label="Departments"
           value={total_departments}
-          sublabel="Organizational units"
-          icon={Building2}
-          accent="slate"
+          sublabel="Active units"
           onClick={onNavigate ? () => onNavigate('departments', 'Departments') : undefined}
         />
-        <StatCard
-          label="Total Courses"
+        <SummaryCell
+          label="Courses"
           value={total_courses}
-          sublabel="Available learning resources"
-          icon={BookOpen}
-          accent="emerald"
+          sublabel="Catalog items"
           onClick={onNavigate ? () => onNavigate('courses', 'Courses') : undefined}
         />
-        <StatCard
-          label="Total Training Programs"
+        <SummaryCell
+          label="Training Programs"
           value={total_training_programs}
-          sublabel="Structured training cohorts"
-          icon={GraduationCap}
-          accent="blue"
+          sublabel="Total cohorts"
           onClick={onNavigate ? () => onNavigate('training', 'Training Programs') : undefined}
         />
-        <StatCard
+        <SummaryCell
           label="Active Enrollments"
           value={total_active_enrollments}
-          sublabel="Enrolled & in-progress learners"
-          icon={UserCheck}
-          accent="amber"
+          sublabel="In progress"
           onClick={onNavigate ? () => onNavigate('enrollments', 'Enrollments') : undefined}
         />
-        <StatCard
+        <SummaryCell
           label="Completed Programs"
           value={completed_training_programs}
-          sublabel="Programs marked completed"
-          icon={CheckCircle}
-          accent="emerald"
+          sublabel="Finished cohorts"
           onClick={onNavigate ? () => onNavigate('training', 'Training Programs') : undefined}
         />
       </div>
 
-      <RecentActivitiesCard activities={recent_activities} />
+      {/* Recent Training Activities Table */}
+      <Card>
+        <CardHeader className="flex items-center justify-between">
+          <div>
+            <CardTitle>Recent Activity</CardTitle>
+            <CardDescription>Latest enrollment, assessment, and certification records</CardDescription>
+          </div>
+          <span className="text-xs text-slate-400 tabular-nums">
+            {recent_activities.length} entries
+          </span>
+        </CardHeader>
+
+        {recent_activities && recent_activities.length > 0 ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Type</TableHead>
+                <TableHead>Event</TableHead>
+                <TableHead>Details</TableHead>
+                <TableHead className="text-right">Date</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {recent_activities.map((act) => (
+                <TableRow key={act.id}>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        act.type === 'CERTIFICATE'
+                          ? 'success'
+                          : act.type === 'ASSESSMENT'
+                          ? 'info'
+                          : 'neutral'
+                      }
+                      size="sm"
+                    >
+                      {act.type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-medium text-slate-900">{act.title}</TableCell>
+                  <TableCell className="text-slate-600">{act.description}</TableCell>
+                  <TableCell className="text-right text-slate-400 whitespace-nowrap tabular-nums">
+                    {act.timestamp
+                      ? new Date(act.timestamp).toLocaleDateString([], {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : '—'}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <EmptyState
+            title="No activity recorded yet"
+            description="Enrollments, assessments, and certificates will appear here."
+          />
+        )}
+      </Card>
     </div>
   )
 }

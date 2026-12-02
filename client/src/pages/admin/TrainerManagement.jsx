@@ -173,7 +173,7 @@ export function TrainerManagement() {
         <div>
           <div className="flex items-center gap-2">
             <UserCog className="h-6 w-6 text-slate-800" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900">
               Staff & Account Management
             </h1>
           </div>
@@ -197,7 +197,7 @@ export function TrainerManagement() {
           }}
           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
             isTrainerTab
-              ? 'bg-blue-600 text-white shadow-2xs'
+              ? 'bg-blue-600 text-white '
               : 'bg-slate-100 text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -213,7 +213,7 @@ export function TrainerManagement() {
           }}
           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
             !isTrainerTab
-              ? 'bg-blue-600 text-white shadow-2xs'
+              ? 'bg-blue-600 text-white '
               : 'bg-slate-100 text-slate-600 hover:text-slate-900'
           }`}
         >

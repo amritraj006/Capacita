@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { ChevronDown, KeyRound, LogOut } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, User } from 'lucide-react'
 import { Badge } from '../design-system/Badge'
 
 export function UserMenu({
@@ -7,6 +7,7 @@ export function UserMenu({
   roleName,
   displayName,
   userInitials,
+  onOpenProfile,
   onChangePassword,
   onLogout,
 }) {
@@ -63,6 +64,19 @@ export function UserMenu({
               {roleName}
             </Badge>
           </div>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              onOpenProfile?.()
+            }}
+            className="w-full px-4 py-2 text-left text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+          >
+            <User className="h-3.5 w-3.5 text-slate-400" />
+            <span>My Profile</span>
+          </button>
 
           <button
             type="button"

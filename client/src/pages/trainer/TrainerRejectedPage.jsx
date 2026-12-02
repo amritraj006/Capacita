@@ -117,12 +117,12 @@ export function TrainerRejectedPage({ onLogout, onRefresh }) {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-lg shadow-sm p-6 sm:p-8 space-y-6">
         {!reapplyMode ? (
           <>
             {/* Status Header */}
             <div className="text-center space-y-2 pb-6 border-b border-slate-100">
-              <div className="inline-flex h-14 w-14 rounded-2xl bg-red-50 text-red-600 items-center justify-center mb-2 border border-red-200/70">
+              <div className="inline-flex h-14 w-14 rounded-lg bg-red-50 text-red-600 items-center justify-center mb-2 border border-red-200/70">
                 <XCircle className="h-7 w-7" />
               </div>
               <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 tracking-wide uppercase">
@@ -143,7 +143,7 @@ export function TrainerRejectedPage({ onLogout, onRefresh }) {
             )}
 
             {/* Admin Rejection Reason */}
-            <div className="p-4 rounded-xl bg-red-50/70 border border-red-200 space-y-1.5">
+            <div className="p-4 rounded-lg bg-red-50/70 border border-red-200 space-y-1.5">
               <div className="flex items-center gap-2 text-red-800 font-semibold text-xs uppercase tracking-wider">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>Rejection Reason from Administrator</span>

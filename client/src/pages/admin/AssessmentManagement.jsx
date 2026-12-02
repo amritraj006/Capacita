@@ -245,10 +245,10 @@ export function AssessmentManagement() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-6 ">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 mb-2">
               <CheckSquare className="w-3.5 h-3.5" />
               <span>Assessment & Evaluation Administration</span>
             </div>
@@ -264,7 +264,7 @@ export function AssessmentManagement() {
             <button
               onClick={loadData}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition  disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -274,7 +274,7 @@ export function AssessmentManagement() {
                 setModalError(null)
                 setShowCreateAssessmentModal(true)
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition "
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Assessment</span>
@@ -296,15 +296,15 @@ export function AssessmentManagement() {
             <span className="text-[11px] text-emerald-600/80">Attempts recorded</span>
           </div>
 
-          <div className="bg-indigo-50/50 border border-indigo-200/60 rounded-lg p-4">
-            <span className="text-xs font-medium text-indigo-700">Pass Rate</span>
-            <p className="text-2xl font-semibold text-indigo-900 mt-2">
+          <div className="bg-blue-50/50 border border-blue-200/60 rounded-lg p-4">
+            <span className="text-xs font-medium text-blue-700">Pass Rate</span>
+            <p className="text-2xl font-semibold text-blue-900 mt-2">
               {submissions.length > 0
                 ? Math.round((submissions.filter((s) => s.is_passed).length / submissions.length) * 100)
                 : 0}
               %
             </p>
-            <span className="text-[11px] text-indigo-600/80">Benchmark achieved</span>
+            <span className="text-[11px] text-blue-600/80">Benchmark achieved</span>
           </div>
 
           <div className="bg-amber-50/50 border border-amber-200/60 rounded-lg p-4">
@@ -323,7 +323,7 @@ export function AssessmentManagement() {
           onClick={() => setActiveTab('assessments')}
           className={`pb-3 text-xs font-medium border-b-2 flex items-center gap-2 transition ${
             activeTab === 'assessments'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-blue-600 text-blue-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -335,7 +335,7 @@ export function AssessmentManagement() {
           onClick={() => setActiveTab('submissions')}
           className={`pb-3 text-xs font-medium border-b-2 flex items-center gap-2 transition ${
             activeTab === 'submissions'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-blue-600 text-blue-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -345,7 +345,7 @@ export function AssessmentManagement() {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -357,7 +357,7 @@ export function AssessmentManagement() {
             }
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50/50"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50/50"
           />
         </div>
 
@@ -367,7 +367,7 @@ export function AssessmentManagement() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white text-slate-700"
+              className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
             >
               <option value="ALL">All Statuses</option>
               <option value="EVALUATED">Evaluated</option>
@@ -386,12 +386,12 @@ export function AssessmentManagement() {
 
       {/* Main Tab Content */}
       {loading ? (
-        <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
+        <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-lg border border-slate-200">
           Loading assessment information...
         </div>
       ) : activeTab === 'assessments' ? (
         filteredAssessments.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+          <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
             <CheckSquare className="w-8 h-8 text-slate-300 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-slate-800">No Assessments Created</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -407,12 +407,12 @@ export function AssessmentManagement() {
               return (
                 <div
                   key={a.id}
-                  className="bg-white border border-slate-200/90 rounded-xl overflow-hidden shadow-xs hover:border-slate-300 transition"
+                  className="bg-white border border-slate-200/90 rounded-lg overflow-hidden  hover:border-slate-300 transition"
                 >
                   <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono font-bold text-indigo-700 uppercase tracking-wider">
+                        <span className="text-xs font-mono font-bold text-blue-700 uppercase tracking-wider">
                           {a.code}
                         </span>
                         <span className="text-xs text-slate-300">&bull;</span>
@@ -443,7 +443,7 @@ export function AssessmentManagement() {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => openAddQuestion(a)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-medium transition"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-medium transition"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Question</span>
@@ -491,7 +491,7 @@ export function AssessmentManagement() {
                           >
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-indigo-700">Q{q.order}.</span>
+                                <span className="font-bold text-blue-700">Q{q.order}.</span>
                                 <span className="font-semibold text-slate-900">{q.prompt}</span>
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">
                                   {q.points} pts
@@ -535,7 +535,7 @@ export function AssessmentManagement() {
         )
       ) : (
         /* Submissions Ledger */
-        <div className="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden">
+        <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
           {filteredSubmissions.length === 0 ? (
             <div className="p-12 text-center">
               <FileText className="w-8 h-8 text-slate-300 mx-auto mb-3" />
@@ -606,7 +606,7 @@ export function AssessmentManagement() {
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
                               s.status === 'EVALUATED'
-                                ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
                                 : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}
                           >
@@ -626,7 +626,7 @@ export function AssessmentManagement() {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => setSelectedSubmissionDetails(s)}
-                            className="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                            className="px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition"
                           >
                             Review Submission
                           </button>
@@ -644,7 +644,7 @@ export function AssessmentManagement() {
       {/* Create Assessment Modal */}
       {showCreateAssessmentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <h2 className="text-sm font-semibold text-slate-900">Create New Assessment</h2>
               <button
@@ -672,7 +672,7 @@ export function AssessmentManagement() {
                     placeholder="e.g. ASM-DEV-201"
                     value={assessmentForm.code}
                     onChange={(e) => setAssessmentForm({ ...assessmentForm, code: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
                     required
                   />
                 </div>
@@ -685,7 +685,7 @@ export function AssessmentManagement() {
                     max="100"
                     value={assessmentForm.passing_percentage}
                     onChange={(e) => setAssessmentForm({ ...assessmentForm, passing_percentage: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -700,7 +700,7 @@ export function AssessmentManagement() {
                   placeholder="e.g. Cloud Microservices & Distributed Architecture Quiz"
                   value={assessmentForm.title}
                   onChange={(e) => setAssessmentForm({ ...assessmentForm, title: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -712,7 +712,7 @@ export function AssessmentManagement() {
                   placeholder="Overview of testing objectives..."
                   value={assessmentForm.description}
                   onChange={(e) => setAssessmentForm({ ...assessmentForm, description: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -725,7 +725,7 @@ export function AssessmentManagement() {
                       onClick={() => setAssessmentForm({ ...assessmentForm, target_type: 'COURSE', training_program: '' })}
                       className={`flex-1 py-2 rounded-lg border text-xs font-medium ${
                         assessmentForm.target_type === 'COURSE'
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
                           : 'border-slate-200 text-slate-600'
                       }`}
                     >
@@ -736,7 +736,7 @@ export function AssessmentManagement() {
                       onClick={() => setAssessmentForm({ ...assessmentForm, target_type: 'PROGRAM', course: '' })}
                       className={`flex-1 py-2 rounded-lg border text-xs font-medium ${
                         assessmentForm.target_type === 'PROGRAM'
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                          ? 'border-blue-600 bg-blue-50 text-blue-700'
                           : 'border-slate-200 text-slate-600'
                       }`}
                     >
@@ -753,7 +753,7 @@ export function AssessmentManagement() {
                     placeholder="0 for untimed"
                     value={assessmentForm.time_limit_minutes}
                     onChange={(e) => setAssessmentForm({ ...assessmentForm, time_limit_minutes: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -764,7 +764,7 @@ export function AssessmentManagement() {
                   <select
                     value={assessmentForm.course}
                     onChange={(e) => setAssessmentForm({ ...assessmentForm, course: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="">-- General (No single course link) --</option>
                     {courses.map((c) => (
@@ -780,7 +780,7 @@ export function AssessmentManagement() {
                   <select
                     value={assessmentForm.training_program}
                     onChange={(e) => setAssessmentForm({ ...assessmentForm, training_program: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="">-- General (No program link) --</option>
                     {trainingPrograms.map((p) => (
@@ -803,7 +803,7 @@ export function AssessmentManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                 >
                   {submitting ? 'Creating...' : 'Create Assessment'}
                 </button>
@@ -816,7 +816,7 @@ export function AssessmentManagement() {
       {/* Add Question Modal */}
       {showAddQuestionModal && selectedAssessmentForQuestion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50 sticky top-0 bg-white">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Add Question to Assessment</h2>
@@ -846,7 +846,7 @@ export function AssessmentManagement() {
                   placeholder="Enter the complete question prompt..."
                   value={questionForm.prompt}
                   onChange={(e) => setQuestionForm({ ...questionForm, prompt: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -857,7 +857,7 @@ export function AssessmentManagement() {
                   <select
                     value={questionForm.question_type}
                     onChange={(e) => setQuestionForm({ ...questionForm, question_type: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="SINGLE_CHOICE">Single Choice (Radio)</option>
                     <option value="TRUE_FALSE">True / False</option>
@@ -872,7 +872,7 @@ export function AssessmentManagement() {
                     min="1"
                     value={questionForm.points}
                     onChange={(e) => setQuestionForm({ ...questionForm, points: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -889,7 +889,7 @@ export function AssessmentManagement() {
                         placeholder={`Option ${key} text...`}
                         value={questionForm[`option${key}`]}
                         onChange={(e) => setQuestionForm({ ...questionForm, [`option${key}`]: e.target.value })}
-                        className="flex-1 text-xs border border-slate-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="flex-1 text-xs border border-slate-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         required={key === 'A' || key === 'B'}
                       />
                     </div>
@@ -900,7 +900,7 @@ export function AssessmentManagement() {
                     <select
                       value={questionForm.correct_answer}
                       onChange={(e) => setQuestionForm({ ...questionForm, correct_answer: e.target.value })}
-                      className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                      className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                     >
                       <option value="A">Option A</option>
                       <option value="B">Option B</option>
@@ -917,7 +917,7 @@ export function AssessmentManagement() {
                   <select
                     value={questionForm.correct_answer}
                     onChange={(e) => setQuestionForm({ ...questionForm, correct_answer: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="True">True</option>
                     <option value="False">False</option>
@@ -932,7 +932,7 @@ export function AssessmentManagement() {
                   placeholder="Rationale revealed to the learner after evaluation..."
                   value={questionForm.explanation}
                   onChange={(e) => setQuestionForm({ ...questionForm, explanation: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -947,7 +947,7 @@ export function AssessmentManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                 >
                   {submitting ? 'Adding...' : 'Save Question'}
                 </button>
@@ -960,7 +960,7 @@ export function AssessmentManagement() {
       {/* Review Submission Modal */}
       {selectedSubmissionDetails && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50 sticky top-0 bg-white">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Submission Evaluation Audit</h2>
@@ -993,7 +993,7 @@ export function AssessmentManagement() {
               </div>
 
               {selectedSubmissionDetails.trainer_feedback && (
-                <div className="p-3.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
+                <div className="p-3.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900">
                   <span className="font-semibold block mb-0.5">Faculty Feedback:</span>
                   "{selectedSubmissionDetails.trainer_feedback}"
                 </div>

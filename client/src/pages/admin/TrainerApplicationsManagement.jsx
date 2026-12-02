@@ -154,7 +154,7 @@ export function TrainerApplicationsManagement() {
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
                 active
-                  ? 'bg-blue-600 text-white shadow-2xs'
+                  ? 'bg-blue-600 text-white '
                   : 'bg-slate-100 text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -289,7 +289,7 @@ export function TrainerApplicationsManagement() {
             )}
 
             {/* Applicant Overview */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div className="flex items-center gap-2 text-slate-700">
                 <User className="w-3.5 h-3.5 text-slate-400" />
                 <span className="font-semibold text-slate-900">{selectedApp.applicant_name}</span>

@@ -96,10 +96,10 @@ export function EmployeeAssessmentPortal() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-6 ">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Learner Assessment & Outcome Testing</span>
             </div>
@@ -114,7 +114,7 @@ export function EmployeeAssessmentPortal() {
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition shadow-xs disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition  disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -135,10 +135,10 @@ export function EmployeeAssessmentPortal() {
             <span className="text-[11px] text-emerald-600/80">Certified mastery</span>
           </div>
 
-          <div className="bg-indigo-50/50 border border-indigo-200/60 rounded-lg p-4">
-            <span className="text-xs font-medium text-indigo-700">Total Attempts Taken</span>
-            <p className="text-2xl font-semibold text-indigo-900 mt-2">{submissionHistory.length}</p>
-            <span className="text-[11px] text-indigo-600/80">Completed evaluations</span>
+          <div className="bg-blue-50/50 border border-blue-200/60 rounded-lg p-4">
+            <span className="text-xs font-medium text-blue-700">Total Attempts Taken</span>
+            <p className="text-2xl font-semibold text-blue-900 mt-2">{submissionHistory.length}</p>
+            <span className="text-[11px] text-blue-600/80">Completed evaluations</span>
           </div>
 
           <div className="bg-amber-50/50 border border-amber-200/60 rounded-lg p-4">
@@ -157,7 +157,7 @@ export function EmployeeAssessmentPortal() {
           onClick={() => setActiveTab('assigned')}
           className={`pb-3 text-xs font-medium border-b-2 flex items-center gap-2 transition ${
             activeTab === 'assigned'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-blue-600 text-blue-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -169,7 +169,7 @@ export function EmployeeAssessmentPortal() {
           onClick={() => setActiveTab('history')}
           className={`pb-3 text-xs font-medium border-b-2 flex items-center gap-2 transition ${
             activeTab === 'history'
-              ? 'border-indigo-600 text-indigo-600'
+              ? 'border-blue-600 text-blue-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -189,12 +189,12 @@ export function EmployeeAssessmentPortal() {
       {loading ? (
         <div className="space-y-4">
           {[1, 2].map((i) => (
-            <div key={i} className="h-32 bg-slate-100 rounded-xl animate-pulse" />
+            <div key={i} className="h-32 bg-slate-100 rounded-lg " />
           ))}
         </div>
       ) : activeTab === 'assigned' ? (
         assignedAssessments.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+          <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
             <HelpCircle className="w-8 h-8 text-slate-300 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-slate-800">No Assigned Assessments</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -210,11 +210,11 @@ export function EmployeeAssessmentPortal() {
               return (
                 <div
                   key={a.id}
-                  className="bg-white border border-slate-200/90 rounded-xl p-5 hover:border-slate-300 transition shadow-xs flex flex-col justify-between"
+                  className="bg-white border border-slate-200/90 rounded-lg p-5 hover:border-slate-300 transition  flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-xs font-mono font-bold text-indigo-700 uppercase tracking-wider">
+                      <span className="text-xs font-mono font-bold text-blue-700 uppercase tracking-wider">
                         {a.code}
                       </span>
                       {a.has_passed ? (
@@ -239,7 +239,7 @@ export function EmployeeAssessmentPortal() {
                           <span>{a.course_code}: {a.course_title}</span>
                         </span>
                       )}
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">
                         Benchmark: {a.passing_percentage}%
                       </span>
                       <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium flex items-center gap-1">
@@ -256,10 +256,10 @@ export function EmployeeAssessmentPortal() {
 
                     <button
                       onClick={() => startTest(a)}
-                      className={`inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-medium transition shadow-xs ${
+                      className={`inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-medium transition  ${
                         a.has_passed
                           ? 'border border-slate-200 text-slate-600 hover:bg-slate-50'
-                          : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                          : 'bg-blue-600 hover:bg-blue-700 text-white'
                       }`}
                     >
                       <PlayCircle className="w-3.5 h-3.5" />
@@ -274,7 +274,7 @@ export function EmployeeAssessmentPortal() {
       ) : (
         /* Submission History List */
         submissionHistory.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+          <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
             <FileCheck className="w-8 h-8 text-slate-300 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-slate-800">No Assessment History</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -282,7 +282,7 @@ export function EmployeeAssessmentPortal() {
             </p>
           </div>
         ) : (
-          <div className="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden">
+          <div className="bg-white border border-slate-200/80 rounded-lg overflow-hidden">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-500 font-semibold">
@@ -345,7 +345,7 @@ export function EmployeeAssessmentPortal() {
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => setSelectedSubmissionResult(s)}
-                          className="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition"
+                          className="px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition"
                         >
                           View Question Breakdown
                         </button>
@@ -362,11 +362,11 @@ export function EmployeeAssessmentPortal() {
       {/* Taking Assessment Interactive Modal */}
       {activeAssessment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <div>
-                <span className="text-[11px] font-mono font-bold text-indigo-700 uppercase tracking-wider block">
+                <span className="text-[11px] font-mono font-bold text-blue-700 uppercase tracking-wider block">
                   {activeAssessment.code}
                 </span>
                 <h2 className="text-sm font-semibold text-slate-900">{activeAssessment.title}</h2>
@@ -408,7 +408,7 @@ export function EmployeeAssessmentPortal() {
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 inline-block text-left w-full max-w-sm mx-auto space-y-2">
+                  <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 inline-block text-left w-full max-w-sm mx-auto space-y-2">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-500">Total Score:</span>
                       <span className="font-bold text-slate-900">
@@ -421,7 +421,7 @@ export function EmployeeAssessmentPortal() {
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-500">Required Benchmark:</span>
-                      <span className="font-bold text-indigo-600">{activeAssessment.passing_percentage}%</span>
+                      <span className="font-bold text-blue-600">{activeAssessment.passing_percentage}%</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-500">Attempt Number:</span>
@@ -435,7 +435,7 @@ export function EmployeeAssessmentPortal() {
                         setActiveAssessment(null)
                         setTestResult(null)
                       }}
-                      className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition shadow-xs"
+                      className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition "
                     >
                       Return to Assessments
                     </button>
@@ -445,7 +445,7 @@ export function EmployeeAssessmentPortal() {
                 /* Question Screen */
                 <div className="space-y-5">
                   <div className="flex items-center justify-between text-xs text-slate-500 pb-3 border-b border-slate-100">
-                    <span className="font-semibold text-indigo-600">
+                    <span className="font-semibold text-blue-600">
                       Question {currentQuestionIndex + 1} of {questions.length}
                     </span>
                     <span className="font-mono bg-slate-100 px-2 py-0.5 rounded text-[11px]">
@@ -470,13 +470,13 @@ export function EmployeeAssessmentPortal() {
                           onClick={() => handleSelectAnswer(currentQuestion.id, opt.id)}
                           className={`w-full text-left p-3.5 rounded-lg border text-xs font-medium flex items-center gap-3 transition ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900 shadow-xs'
+                              ? 'border-blue-600 bg-blue-50/70 text-blue-900 '
                               : 'border-slate-200 hover:bg-slate-50 text-slate-700'
                           }`}
                         >
                           <div
                             className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                              isSelected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'
+                              isSelected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300'
                             }`}
                           >
                             {isSelected && <div className="w-1.5 h-1.5 bg-white rounded-full" />}
@@ -522,7 +522,7 @@ export function EmployeeAssessmentPortal() {
                       type="button"
                       disabled={submittingTest}
                       onClick={handleSubmitTest}
-                      className="px-4 py-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                      className="px-4 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                     >
                       {submittingTest ? 'Submitting...' : 'Submit Answers'}
                     </button>
@@ -537,7 +537,7 @@ export function EmployeeAssessmentPortal() {
       {/* Breakdown Details Modal */}
       {selectedSubmissionResult && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50 sticky top-0 bg-white">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Assessment Result Breakdown</h2>
@@ -570,7 +570,7 @@ export function EmployeeAssessmentPortal() {
               </div>
 
               {selectedSubmissionResult.trainer_feedback && (
-                <div className="p-3.5 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
+                <div className="p-3.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900">
                   <span className="font-semibold block mb-0.5">Faculty Feedback:</span>
                   "{selectedSubmissionResult.trainer_feedback}"
                 </div>

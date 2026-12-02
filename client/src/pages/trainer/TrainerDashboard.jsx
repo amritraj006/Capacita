@@ -1,16 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import {
-  GraduationCap,
-  Users,
-  Calendar,
-  Clock,
-  CheckCircle,
-  LayoutDashboard,
-} from 'lucide-react'
 import { dashboardApi } from '../../api/dashboard'
 import {
   PageHeader,
-  StatCard,
   Card,
   CardHeader,
   CardTitle,
@@ -26,6 +17,20 @@ import {
   ErrorState,
   EmptyState,
 } from '../../design-system'
+
+function SummaryCell({ label, value, onClick }) {
+  return (
+    <div
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      className={`px-4 py-3.5 ${onClick ? 'cursor-pointer hover:bg-slate-50/80 transition-colors' : ''}`}
+    >
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="text-xl font-semibold text-slate-900 mt-1 tabular-nums">{value}</p>
+    </div>
+  )
+}
 
 export function TrainerDashboard({ onNavigate }) {
   const [data, setData] = useState(null)
@@ -51,16 +56,12 @@ export function TrainerDashboard({ onNavigate }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-14 w-72" />
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-xl" />
-          ))}
-        </div>
+      <div className="space-y-5">
+        <Skeleton className="h-12 w-64" />
+        <Skeleton className="h-20 w-full rounded-lg" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <Skeleton className="h-64 w-full rounded-xl" />
-          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-lg" />
         </div>
       </div>
     )
@@ -81,46 +82,26 @@ export function TrainerDashboard({ onNavigate }) {
   } = data || {}
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        icon={LayoutDashboard}
-        title="Trainer Dashboard"
-        description="Your assigned training programs, schedule status, and enrolled learners"
+        title="Trainer Workspace"
+        description="Assigned training programs, schedule status, and enrolled learners."
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard
+      <div className="bg-white border border-slate-200 rounded-lg grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+        <SummaryCell
           label="Assigned Programs"
           value={assigned_programs_count}
-          icon={GraduationCap}
-          accent="blue"
           onClick={onNavigate ? () => onNavigate('my-programs', 'My Training Programs') : undefined}
         />
-        <StatCard
+        <SummaryCell
           label="Assigned Learners"
           value={assigned_employees_count}
-          icon={Users}
-          accent="blue"
           onClick={onNavigate ? () => onNavigate('my-learners', 'My Learners') : undefined}
         />
-        <StatCard
-          label="Upcoming"
-          value={upcoming_programs_count}
-          icon={Calendar}
-          accent="amber"
-        />
-        <StatCard
-          label="Ongoing"
-          value={ongoing_programs_count}
-          icon={Clock}
-          accent="slate"
-        />
-        <StatCard
-          label="Completed"
-          value={completed_programs_count}
-          icon={CheckCircle}
-          accent="emerald"
-        />
+        <SummaryCell label="Upcoming" value={upcoming_programs_count} />
+        <SummaryCell label="Ongoing" value={ongoing_programs_count} />
+        <SummaryCell label="Completed" value={completed_programs_count} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -128,52 +109,47 @@ export function TrainerDashboard({ onNavigate }) {
           <CardHeader className="flex items-center justify-between">
             <div>
               <CardTitle>Assigned Training Programs</CardTitle>
-              <CardDescription>{assigned_programs.length} total program(s)</CardDescription>
+              <CardDescription>{assigned_programs.length} program(s)</CardDescription>
             </div>
           </CardHeader>
 
           {assigned_programs.length === 0 ? (
-            <div className="p-8">
-              <EmptyState
-                icon={GraduationCap}
-                title="No Assigned Programs"
-                description="Training programs assigned to you will appear here."
-              />
-            </div>
+            <EmptyState
+              title="No assigned programs"
+              description="Training programs assigned to you will appear here."
+            />
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-200/80">
               {assigned_programs.map((prog) => (
                 <div
                   key={prog.id}
                   onClick={onNavigate ? () => onNavigate('my-programs', 'My Training Programs') : undefined}
-                  className="px-6 py-4 hover:bg-slate-50/70 transition-colors cursor-pointer"
+                  className="px-5 py-3.5 hover:bg-slate-50/70 transition-colors cursor-pointer flex items-start justify-between gap-3"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
-                          {prog.code}
-                        </span>
-                        <Badge variant="neutral" size="sm">
-                          {prog.status}
-                        </Badge>
-                      </div>
-                      <h3 className="text-sm font-semibold text-slate-900 mt-1.5 truncate">
-                        {prog.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5 truncate">
-                        {prog.start_date || 'TBD'} to {prog.end_date || 'TBD'} &bull;{' '}
-                        {prog.location_or_link || 'Online'}
-                      </p>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
+                        {prog.code}
+                      </span>
+                      <Badge variant="neutral" size="sm">
+                        {prog.status}
+                      </Badge>
                     </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-xs font-semibold text-slate-800">
-                        {prog.enrolled_count} Enrolled
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        {prog.completed_count} Completed
-                      </p>
-                    </div>
+                    <h3 className="text-xs font-semibold text-slate-900 mt-1.5 truncate">
+                      {prog.title}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                      {prog.start_date || 'TBD'} &ndash; {prog.end_date || 'TBD'} &bull;{' '}
+                      {prog.location_or_link || 'Online'}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0 tabular-nums">
+                    <p className="text-xs font-medium text-slate-800">
+                      {prog.enrolled_count} enrolled
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {prog.completed_count} completed
+                    </p>
                   </div>
                 </div>
               ))}
@@ -190,13 +166,10 @@ export function TrainerDashboard({ onNavigate }) {
           </CardHeader>
 
           {assigned_employees.length === 0 ? (
-            <div className="p-8">
-              <EmptyState
-                icon={Users}
-                title="No Assigned Learners"
-                description="Learners enrolled in your assigned training programs will appear here."
-              />
-            </div>
+            <EmptyState
+              title="No assigned learners"
+              description="Learners enrolled in your assigned programs will appear here."
+            />
           ) : (
             <Table>
               <TableHeader>

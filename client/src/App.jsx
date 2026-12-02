@@ -27,6 +27,7 @@ import { MyLearningPage } from './pages/employee/MyLearningPage'
 import { EmployeeAssessmentPortal } from './pages/employee/EmployeeAssessmentPortal'
 import { EarnedCertificates } from './pages/employee/EarnedCertificates'
 import { EmployeeProfileView } from './pages/employee/EmployeeProfileView'
+import { ProfileManagementPage } from './pages/shared/ProfileManagementPage'
 
 import { UnauthorizedPage } from './pages/shared/UnauthorizedPage'
 
@@ -39,10 +40,8 @@ function AuthenticatedApp() {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <div className="h-10 w-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm mb-4 animate-pulse">
-          C
-        </div>
-        <p className="text-xs text-slate-500 font-medium">Validating security session...</p>
+        <img src="/logo.svg" alt="Capacita" className="h-9 w-9 object-contain mb-3" />
+        <p className="text-xs text-slate-500 font-medium">Loading Capacita...</p>
       </div>
     )
   }
@@ -110,6 +109,8 @@ function AuthenticatedApp() {
           return <TrainingProgramManagement />
         case 'enrollments':
           return <EnrollmentManagement />
+        case 'my-profile':
+          return <ProfileManagementPage />
         default:
           return <AdminDashboard onNavigate={handleNavItemClick} />
       }
@@ -130,6 +131,8 @@ function AuthenticatedApp() {
         case 'assessments':
         case 'assessments-grading':
           return <AssessmentManagement />
+        case 'my-profile':
+          return <ProfileManagementPage />
         default:
           return <TrainerDashboard onNavigate={handleNavItemClick} />
       }
@@ -149,7 +152,7 @@ function AuthenticatedApp() {
         case 'my-certificates':
           return <EarnedCertificates />
         case 'my-profile':
-          return <EmployeeProfileView />
+          return <ProfileManagementPage />
         default:
           return <EmployeeDashboard onNavigate={handleNavItemClick} />
       }

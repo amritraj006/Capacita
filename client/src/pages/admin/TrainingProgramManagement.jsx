@@ -266,7 +266,7 @@ export function TrainingProgramManagement() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-6 ">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 mb-2">
@@ -285,14 +285,14 @@ export function TrainingProgramManagement() {
             <button
               onClick={loadData}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition shadow-xs disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium transition  disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             <button
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition "
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Program</span>
@@ -302,7 +302,7 @@ export function TrainingProgramManagement() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-lg p-4  flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -310,7 +310,7 @@ export function TrainingProgramManagement() {
             placeholder="Search by program code, title, or audience..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-slate-50/50"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 bg-slate-50/50"
           />
         </div>
 
@@ -319,7 +319,7 @@ export function TrainingProgramManagement() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white text-slate-700"
+            className="text-xs border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
           >
             <option value="ALL">All Statuses</option>
             <option value="DRAFT">Draft</option>
@@ -341,11 +341,11 @@ export function TrainingProgramManagement() {
       {/* Program Cards */}
       <div className="space-y-4">
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
+          <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-lg border border-slate-200">
             Loading training programs...
           </div>
         ) : filteredPrograms.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+          <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
             <GraduationCap className="w-8 h-8 text-slate-300 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-slate-800">No Training Programs Found</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
@@ -358,7 +358,7 @@ export function TrainingProgramManagement() {
             return (
               <div
                 key={p.id}
-                className="bg-white border border-slate-200/90 rounded-xl p-5 hover:border-slate-300 transition shadow-xs"
+                className="bg-white border border-slate-200/90 rounded-lg p-5 hover:border-slate-300 transition "
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div className="space-y-1">
@@ -387,7 +387,7 @@ export function TrainingProgramManagement() {
                   <div className="flex items-center gap-2 shrink-0 flex-wrap">
                     <button
                       onClick={() => openEnrollModal(p)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-medium transition"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-medium transition"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       <span>Enroll</span>
@@ -488,7 +488,7 @@ export function TrainingProgramManagement() {
       {/* Create / Edit Program Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white">
               <h2 className="text-sm font-semibold text-slate-900">
                 {editingProgram ? `Edit Program: ${editingProgram.code}` : 'Create Training Program'}
@@ -518,7 +518,7 @@ export function TrainingProgramManagement() {
                     placeholder="e.g. TRN-2026-01"
                     value={form.code}
                     onChange={(e) => setForm({ ...form, code: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
                     required
                   />
                 </div>
@@ -528,7 +528,7 @@ export function TrainingProgramManagement() {
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="DRAFT">Draft</option>
                     <option value="SCHEDULED">Upcoming (Auto by dates)</option>
@@ -548,7 +548,7 @@ export function TrainingProgramManagement() {
                   placeholder="e.g. Enterprise Security Training"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -560,7 +560,7 @@ export function TrainingProgramManagement() {
                   placeholder="Program overview and objectives..."
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -570,7 +570,7 @@ export function TrainingProgramManagement() {
                   <select
                     value={form.lead_trainer}
                     onChange={(e) => setForm({ ...form, lead_trainer: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
                   >
                     <option value="">-- Choose Trainer --</option>
                     {trainers.map((t) => (
@@ -588,7 +588,7 @@ export function TrainingProgramManagement() {
                     min="1"
                     value={form.max_participants}
                     onChange={(e) => setForm({ ...form, max_participants: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -601,7 +601,7 @@ export function TrainingProgramManagement() {
                     type="date"
                     value={form.start_date}
                     onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -611,7 +611,7 @@ export function TrainingProgramManagement() {
                     type="date"
                     value={form.end_date}
                     onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -623,7 +623,7 @@ export function TrainingProgramManagement() {
                   placeholder="e.g. Room 402 or Meeting URL"
                   value={form.location_or_link}
                   onChange={(e) => setForm({ ...form, location_or_link: e.target.value })}
-                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 
@@ -647,7 +647,7 @@ export function TrainingProgramManagement() {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => toggleCourseSelection(c.id)}
-                            className="rounded text-indigo-600 focus:ring-indigo-500"
+                            className="rounded text-blue-600 focus:ring-blue-500"
                           />
                           <span className="font-mono font-medium">{c.code}</span>
                           <span>&mdash;</span>
@@ -670,7 +670,7 @@ export function TrainingProgramManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition  disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : editingProgram ? 'Save Changes' : 'Save Program'}
                 </button>
@@ -683,7 +683,7 @@ export function TrainingProgramManagement() {
       {/* Bulk Enroll Employees / Department Modal */}
       {enrollProgram && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Enroll Participants</h2>
@@ -706,7 +706,7 @@ export function TrainingProgramManagement() {
                   type="button"
                   onClick={() => setEnrollMode('EMPLOYEES')}
                   className={`py-2 text-xs font-medium rounded-lg border ${
-                    enrollMode === 'EMPLOYEES' ? 'bg-indigo-50 border-indigo-600 text-indigo-700' : 'border-slate-200 text-slate-600'
+                    enrollMode === 'EMPLOYEES' ? 'bg-blue-50 border-blue-600 text-blue-700' : 'border-slate-200 text-slate-600'
                   }`}
                 >
                   Select Employees
@@ -715,7 +715,7 @@ export function TrainingProgramManagement() {
                   type="button"
                   onClick={() => setEnrollMode('DEPARTMENT')}
                   className={`py-2 text-xs font-medium rounded-lg border ${
-                    enrollMode === 'DEPARTMENT' ? 'bg-indigo-50 border-indigo-600 text-indigo-700' : 'border-slate-200 text-slate-600'
+                    enrollMode === 'DEPARTMENT' ? 'bg-blue-50 border-blue-600 text-blue-700' : 'border-slate-200 text-slate-600'
                   }`}
                 >
                   Entire Department
@@ -771,7 +771,7 @@ export function TrainingProgramManagement() {
                 <button
                   type="submit"
                   disabled={submitting || (enrollMode === 'EMPLOYEES' && selectedEmpIds.length === 0) || (enrollMode === 'DEPARTMENT' && !selectedDeptId)}
-                  className="px-4 py-2 text-xs font-medium bg-indigo-600 text-white rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-medium bg-blue-600 text-white rounded-lg disabled:opacity-50"
                 >
                   {submitting ? 'Enrolling...' : 'Confirm Enrollment'}
                 </button>
@@ -784,7 +784,7 @@ export function TrainingProgramManagement() {
       {/* View Enrolled Participants & Completion Modal */}
       {participantsProgram && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+          <div className="bg-white rounded-lg shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Enrolled Participants</h2>
@@ -810,7 +810,7 @@ export function TrainingProgramManagement() {
                         </p>
                       </div>
                       <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-                        enr.status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'
+                        enr.status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'
                       }`}>
                         {enr.status}
                       </span>
