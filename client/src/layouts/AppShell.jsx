@@ -30,7 +30,7 @@ export function AppShell({
     : 'CU'
 
   return (
-    <div className="min-h-screen bg-slate-50 flex antialiased text-slate-900">
+    <div className="h-screen overflow-hidden bg-slate-50 flex antialiased text-slate-900">
       <Sidebar
         roleConfig={currentRoleConfig}
         activeNavItem={activeNavItem}
@@ -42,7 +42,7 @@ export function AppShell({
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-y-auto">
         <Header
           breadcrumbs={breadcrumbs}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}

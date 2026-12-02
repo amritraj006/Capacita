@@ -17,7 +17,7 @@ class TrainingProgramViewSet(viewsets.ModelViewSet):
     ordering = ['-start_date', 'title']
 
     def get_queryset(self):
-        queryset = TrainingProgram.objects.prefetch_related('courses', 'enrollments').select_related('lead_trainer').all()
+        queryset = TrainingProgram.objects.prefetch_related('courses__modules', 'enrollments').select_related('lead_trainer').all()
 
         # Status filter
         status_param = self.request.query_params.get('status')

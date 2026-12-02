@@ -33,7 +33,7 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
             'course',
             'training_program__lead_trainer',
             'enrolled_by'
-        ).prefetch_related('module_progress', 'course__modules').all()
+        ).prefetch_related('module_progress', 'course__modules', 'training_program__courses__modules').all()
 
         # Query param filters
         status_param = self.request.query_params.get('status')
@@ -276,7 +276,7 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
             'employee__department',
             'course',
             'training_program__lead_trainer'
-        ).prefetch_related('module_progress', 'course__modules').all()
+        ).prefetch_related('module_progress', 'course__modules', 'training_program__courses__modules').all()
 
         # If trainer, strictly scope to their assigned training programs
         if request.user.role == 'TRAINER':

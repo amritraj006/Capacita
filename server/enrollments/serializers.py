@@ -18,15 +18,18 @@ class EmployeeMinimalSerializer(serializers.ModelSerializer):
         return name or obj.user.email
 
 class CourseMinimalSerializer(serializers.ModelSerializer):
-    modules_count = serializers.IntegerField(source='modules.count', read_only=True)
+    modules_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
         fields = ['id', 'title', 'code', 'category', 'level', 'instructor', 'duration_hours', 'modules_count']
 
+    def get_modules_count(self, obj):
+        return len(obj.modules.all())
+
 class TrainingProgramMinimalSerializer(serializers.ModelSerializer):
     lead_trainer_name = serializers.SerializerMethodField()
-    courses_count = serializers.IntegerField(source='courses.count', read_only=True)
+    courses_count = serializers.SerializerMethodField()
     courses = CourseMinimalSerializer(many=True, read_only=True)
 
     class Meta:
@@ -44,6 +47,9 @@ class TrainingProgramMinimalSerializer(serializers.ModelSerializer):
             'courses',
             'location_or_link',
         ]
+
+    def get_courses_count(self, obj):
+        return len(obj.courses.all())
 
     def get_lead_trainer_name(self, obj):
         if obj.lead_trainer:
@@ -112,23 +118,23 @@ class EnrollmentSerializer(serializers.ModelSerializer):
 
     def get_total_modules(self, obj):
         if obj.course:
-            return obj.course.modules.count()
+            return len(obj.course.modules.all())
         return 0
 
     def get_completed_modules(self, obj):
         if obj.course:
-            return obj.module_progress.filter(is_completed=True).count()
+            return sum(1 for mp in obj.module_progress.all() if mp.is_completed)
         return 0
 
     def get_progress_percentage(self, obj):
         if not obj.course:
             return 100 if obj.status == Enrollment.Status.COMPLETED else (50 if obj.status == Enrollment.Status.IN_PROGRESS else 0)
 
-        total = obj.course.modules.count()
+        total = len(obj.course.modules.all())
         if total == 0:
             return 100 if obj.status == Enrollment.Status.COMPLETED else 0
 
-        completed = obj.module_progress.filter(is_completed=True).count()
+        completed = sum(1 for mp in obj.module_progress.all() if mp.is_completed)
         return round((completed / total) * 100)
 
     def validate(self, attrs):

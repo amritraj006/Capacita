@@ -37,12 +37,27 @@ export async function apiClient(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${access}`
   }
 
+  const controller = new AbortController()
+  const timeoutMs = options.timeout || 20000
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+
   const config = {
     ...options,
     headers,
+    signal: options.signal || controller.signal,
   }
 
-  let response = await fetch(`${BASE_URL}${endpoint}`, config)
+  let response
+  try {
+    response = await fetch(`${BASE_URL}${endpoint}`, config)
+  } catch (err) {
+    clearTimeout(timeoutId)
+    if (err.name === 'AbortError') {
+      throw new Error('Request timed out. Please check your network connection and try again.')
+    }
+    throw new Error('Unable to reach the server. Please verify your connection or server status.')
+  }
+  clearTimeout(timeoutId)
 
   // Token expired: attempt automatic refresh
   if (response.status === 401 && refresh && !endpoint.includes('/accounts/token/refresh/')) {

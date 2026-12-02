@@ -7,11 +7,14 @@ from courses.models import Course
 User = get_user_model()
 
 class CourseSummarySerializer(serializers.ModelSerializer):
-    modules_count = serializers.IntegerField(source='modules.count', read_only=True)
+    modules_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
         fields = ['id', 'title', 'code', 'category', 'level', 'duration_hours', 'modules_count']
+
+    def get_modules_count(self, obj):
+        return len(obj.modules.all())
 
 class TrainingProgramSerializer(serializers.ModelSerializer):
     courses = serializers.PrimaryKeyRelatedField(
@@ -20,7 +23,7 @@ class TrainingProgramSerializer(serializers.ModelSerializer):
         required=False
     )
     courses_details = CourseSummarySerializer(source='courses', many=True, read_only=True)
-    courses_count = serializers.IntegerField(source='courses.count', read_only=True)
+    courses_count = serializers.SerializerMethodField(read_only=True)
     enrolled_count = serializers.SerializerMethodField(read_only=True)
     completed_count = serializers.SerializerMethodField(read_only=True)
 
@@ -59,11 +62,14 @@ class TrainingProgramSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'courses_count', 'courses_details', 'lead_trainer_name', 'enrolled_count', 'completed_count']
 
+    def get_courses_count(self, obj):
+        return len(obj.courses.all())
+
     def get_enrolled_count(self, obj):
-        return obj.enrollments.exclude(status='DROPPED').count()
+        return sum(1 for e in obj.enrollments.all() if e.status != 'DROPPED')
 
     def get_completed_count(self, obj):
-        return obj.enrollments.filter(status='COMPLETED').count()
+        return sum(1 for e in obj.enrollments.all() if e.status == 'COMPLETED')
 
     def get_lead_trainer_name(self, obj):
         if obj.lead_trainer:

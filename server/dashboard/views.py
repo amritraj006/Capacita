@@ -26,27 +26,42 @@ class AdminDashboardView(APIView):
         total_employees = Employee.objects.count()
         total_departments = Department.objects.count()
         total_courses = Course.objects.count()
-        total_training_programs = TrainingProgram.objects.count()
 
-        # Training participation
-        training_enrollments = Enrollment.objects.filter(training_program__isnull=False)
-        total_training_enrollments = training_enrollments.count()
-        active_trainees = training_enrollments.values('employee').distinct().count()
-        completed_trainings = training_enrollments.filter(status=Enrollment.Status.COMPLETED).count()
+        tp_stats = TrainingProgram.objects.aggregate(
+            total=Count('id'),
+            completed=Count('id', filter=Q(status=TrainingProgram.Status.COMPLETED)),
+        )
+        total_training_programs = tp_stats['total'] or 0
+        completed_training_programs = tp_stats['completed'] or 0
 
-        # Course completion information
-        course_enrollments = Enrollment.objects.filter(course__isnull=False)
-        total_course_enrollments = course_enrollments.count()
-        completed_courses = course_enrollments.filter(status=Enrollment.Status.COMPLETED).count()
-        in_progress_courses = course_enrollments.filter(status=Enrollment.Status.IN_PROGRESS).count()
+        enr_stats = Enrollment.objects.aggregate(
+            total_training_enrollments=Count('id', filter=Q(training_program__isnull=False)),
+            active_trainees=Count('employee', filter=Q(training_program__isnull=False), distinct=True),
+            completed_trainings=Count('id', filter=Q(training_program__isnull=False, status=Enrollment.Status.COMPLETED)),
+            total_course_enrollments=Count('id', filter=Q(course__isnull=False)),
+            completed_courses=Count('id', filter=Q(course__isnull=False, status=Enrollment.Status.COMPLETED)),
+            in_progress_courses=Count('id', filter=Q(course__isnull=False, status=Enrollment.Status.IN_PROGRESS)),
+            enrolled_status_count=Count('id', filter=Q(status=Enrollment.Status.ENROLLED)),
+            in_progress_status_count=Count('id', filter=Q(status=Enrollment.Status.IN_PROGRESS)),
+            completed_status_count=Count('id', filter=Q(status=Enrollment.Status.COMPLETED)),
+            dropped_status_count=Count('id', filter=Q(status=Enrollment.Status.DROPPED)),
+            active_learners=Count('employee', distinct=True),
+            total_active_enrollments=Count('id', filter=~Q(status__in=[Enrollment.Status.COMPLETED, Enrollment.Status.DROPPED])),
+        )
+
+        total_training_enrollments = enr_stats['total_training_enrollments'] or 0
+        active_trainees = enr_stats['active_trainees'] or 0
+        completed_trainings = enr_stats['completed_trainings'] or 0
+        total_course_enrollments = enr_stats['total_course_enrollments'] or 0
+        completed_courses = enr_stats['completed_courses'] or 0
+        in_progress_courses = enr_stats['in_progress_courses'] or 0
         course_completion_rate = round((completed_courses / total_course_enrollments * 100), 1) if total_course_enrollments > 0 else 0
-
-        # Employee learning overview
-        enrolled_status_count = Enrollment.objects.filter(status=Enrollment.Status.ENROLLED).count()
-        in_progress_status_count = Enrollment.objects.filter(status=Enrollment.Status.IN_PROGRESS).count()
-        completed_status_count = Enrollment.objects.filter(status=Enrollment.Status.COMPLETED).count()
-        dropped_status_count = Enrollment.objects.filter(status=Enrollment.Status.DROPPED).count()
-        active_learners = Enrollment.objects.values('employee').distinct().count()
+        enrolled_status_count = enr_stats['enrolled_status_count'] or 0
+        in_progress_status_count = enr_stats['in_progress_status_count'] or 0
+        completed_status_count = enr_stats['completed_status_count'] or 0
+        dropped_status_count = enr_stats['dropped_status_count'] or 0
+        active_learners = enr_stats['active_learners'] or 0
+        total_active_enrollments = enr_stats['total_active_enrollments'] or 0
         total_modules_completed = ModuleProgress.objects.filter(is_completed=True).count()
 
         # Recent activities feed
@@ -93,8 +108,8 @@ class AdminDashboardView(APIView):
             'total_departments': total_departments,
             'total_courses': total_courses,
             'total_training_programs': total_training_programs,
-            'total_active_enrollments': Enrollment.objects.exclude(status__in=[Enrollment.Status.COMPLETED, Enrollment.Status.DROPPED]).count(),
-            'completed_training_programs': TrainingProgram.objects.filter(status=TrainingProgram.Status.COMPLETED).count(),
+            'total_active_enrollments': total_active_enrollments,
+            'completed_training_programs': completed_training_programs,
             'training_participation': {
                 'total_enrollments': total_training_enrollments,
                 'active_trainees': active_trainees,
