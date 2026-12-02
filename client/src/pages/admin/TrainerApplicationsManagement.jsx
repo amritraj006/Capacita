@@ -19,6 +19,9 @@ import { Badge } from '../../design-system/Badge'
 import { Card, CardHeader, CardTitle, CardDescription } from '../../design-system/Card'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../design-system/Table'
 import { Modal } from '../../design-system/Modal'
+import { PageHeader } from '../../design-system/PageHeader'
+import { SearchBar } from '../../design-system/SearchBar'
+import { Textarea } from '../../design-system/Textarea'
 import { TableRowSkeleton } from '../../design-system/Skeleton'
 import { EmptyState } from '../../design-system/EmptyState'
 import { Toast } from '../../design-system/Toast'
@@ -128,20 +131,11 @@ export function TrainerApplicationsManagement() {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <ClipboardCheck className="h-6 w-6 text-slate-800" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Trainer Applications
-            </h1>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Review instructor applications, verify qualifications, and approve or reject trainer access.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={ClipboardCheck}
+        title="Trainer Applications"
+        description="Review instructor applications, verify qualifications, and approve or reject trainer access."
+      />
 
       {/* Category Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
@@ -158,9 +152,9 @@ export function TrainerApplicationsManagement() {
               key={tab.id || 'all'}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
                 active
-                  ? 'bg-slate-900 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:text-slate-900'
               }`}
             >

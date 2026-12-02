@@ -20,7 +20,7 @@ export function Input({
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
-      <div className="relative rounded-lg shadow-xs">
+      <div className="relative rounded-lg">
         {LeftIcon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
             <LeftIcon className="h-4 w-4" />
@@ -28,12 +28,13 @@ export function Input({
         )}
         <input
           id={inputId}
-          className={`w-full text-sm bg-white text-slate-900 border rounded-lg transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed ${
+          required={required}
+          className={`w-full h-9.5 text-sm bg-white text-slate-900 border rounded-lg transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed ${
             LeftIcon ? 'pl-9' : 'pl-3.5'
           } ${RightIcon ? 'pr-9' : 'pr-3.5'} py-2 ${
             error
               ? 'border-red-300 focus:border-red-500 focus:ring-red-200'
-              : 'border-slate-300 focus:border-slate-900 focus:ring-slate-900/10'
+              : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/15'
           } ${className}`}
           {...props}
         />

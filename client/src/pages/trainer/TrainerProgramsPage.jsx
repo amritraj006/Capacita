@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   GraduationCap,
   Calendar,
@@ -6,10 +6,18 @@ import {
   BookOpen,
   Users,
   RefreshCw,
-  AlertCircle,
-  X,
 } from 'lucide-react'
 import { trainingApi } from '../../api/training'
+import {
+  PageHeader,
+  Card,
+  Button,
+  Badge,
+  Modal,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+} from '../../design-system'
 
 export function TrainerProgramsPage() {
   const [programs, setPrograms] = useState([])
@@ -20,7 +28,7 @@ export function TrainerProgramsPage() {
   const [enrollments, setEnrollments] = useState([])
   const [loadingEnrollments, setLoadingEnrollments] = useState(false)
 
-  const loadPrograms = async () => {
+  const loadPrograms = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
@@ -31,11 +39,11 @@ export function TrainerProgramsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     loadPrograms()
-  }, [])
+  }, [loadPrograms])
 
   const openLearnersModal = async (prog) => {
     setSelectedProgram(prog)
@@ -52,70 +60,71 @@ export function TrainerProgramsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">My Training Programs</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            View training programs assigned to you, associated courses, dates, and enrolled learner progress.
-          </p>
-        </div>
-        <button
-          onClick={loadPrograms}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-3 py-2 border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 rounded-lg text-xs font-medium"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
-      </div>
+      <PageHeader
+        icon={GraduationCap}
+        title="My Training Programs"
+        description="View training programs assigned to you, associated courses, dates, and enrolled learner progress."
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={RefreshCw}
+            onClick={loadPrograms}
+            disabled={loading}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
-      {error && (
-        <div className="p-4 rounded-lg bg-red-50 border border-red-200 flex items-center gap-3 text-red-700 text-xs">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <ErrorState message={error} onRetry={loadPrograms} />}
 
       {loading ? (
-        <div className="p-8 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
-          Loading assigned programs...
+        <div className="space-y-3">
+          {[1, 2].map((i) => (
+            <Skeleton key={i} className="h-40 w-full rounded-xl" />
+          ))}
         </div>
       ) : programs.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
-          <GraduationCap className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-sm font-semibold text-slate-800">No Assigned Training Programs</h3>
-          <p className="text-xs text-slate-500 mt-1">
-            You have not been assigned to any training programs yet.
-          </p>
-        </div>
+        <Card className="p-10">
+          <EmptyState
+            icon={GraduationCap}
+            title="No Assigned Training Programs"
+            description="You have not been assigned to any training programs yet."
+          />
+        </Card>
       ) : (
         <div className="space-y-4">
           {programs.map((p) => {
             const coursesList = p.courses_details || []
             return (
-              <div key={p.id} className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-xs">
+              <Card key={p.id} className="p-5">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-indigo-700">{p.code}</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
-                        {p.status}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+                        {p.code}
                       </span>
+                      <Badge variant="warning" size="sm">
+                        {p.status}
+                      </Badge>
                       <span className="text-xs text-slate-500">
                         {p.enrolled_count || 0} / {p.max_participants} Enrolled
                       </span>
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900 mt-1">{p.title}</h3>
+                    <h3 className="text-base font-semibold text-slate-900 mt-1.5">{p.title}</h3>
                     <p className="text-xs text-slate-500 mt-1">{p.description}</p>
                   </div>
 
-                  <button
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    leftIcon={Users}
                     onClick={() => openLearnersModal(p)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium shrink-0"
+                    className="shrink-0"
                   >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>View Learners & Progress</span>
-                  </button>
+                    View Learners & Progress
+                  </Button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600">
@@ -134,7 +143,7 @@ export function TrainerProgramsPage() {
 
                 {coursesList.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-100">
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                    <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-2">
                       Associated Courses ({coursesList.length})
                     </span>
                     <div className="flex flex-wrap gap-2">
@@ -143,62 +152,62 @@ export function TrainerProgramsPage() {
                           key={c.id}
                           className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 flex items-center gap-1.5"
                         >
-                          <BookOpen className="w-3 h-3 text-slate-400" />
-                          <span>{c.code}: {c.title}</span>
+                          <BookOpen className="w-3 h-3 text-blue-600" />
+                          <span>
+                            {c.code}: {c.title}
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
-              </div>
+              </Card>
             )
           })}
         </div>
       )}
 
-      {selectedProgram && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">Enrolled Learners</h2>
-                <p className="text-[11px] text-slate-500">{selectedProgram.title}</p>
-              </div>
-              <button onClick={() => setSelectedProgram(null)} className="p-1 text-slate-400 hover:text-slate-600">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-6 max-h-80 overflow-y-auto">
-              {loadingEnrollments ? (
-                <p className="text-xs text-slate-400 text-center py-4">Loading learners...</p>
-              ) : enrollments.length === 0 ? (
-                <p className="text-xs text-slate-400 text-center py-4">No learners enrolled in this program yet.</p>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {enrollments.map((enr) => (
-                    <div key={enr.id} className="py-3 flex items-center justify-between text-xs">
-                      <div>
-                        <p className="font-semibold text-slate-900">{enr.employee_details?.name}</p>
-                        <p className="text-slate-500">
-                          {enr.employee_details?.employee_id} &bull; {enr.employee_details?.department_name || 'Unassigned'}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-                          enr.status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'
-                        }`}>
-                          {enr.status}
-                        </span>
-                        <p className="text-[11px] text-slate-400 mt-1">{enr.progress_percentage || 0}% progress</p>
-                      </div>
-                    </div>
-                  ))}
+      <Modal
+        isOpen={!!selectedProgram}
+        onClose={() => setSelectedProgram(null)}
+        title="Enrolled Learners"
+        description={selectedProgram?.title || ''}
+      >
+        <div className="max-h-80 overflow-y-auto">
+          {loadingEnrollments ? (
+            <p className="text-xs text-slate-400 text-center py-4">Loading learners...</p>
+          ) : enrollments.length === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-4">
+              No learners enrolled in this program yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {enrollments.map((enr) => (
+                <div key={enr.id} className="py-3 flex items-center justify-between text-xs">
+                  <div>
+                    <p className="font-semibold text-slate-900">{enr.employee_details?.name}</p>
+                    <p className="text-slate-500">
+                      {enr.employee_details?.employee_id} &bull;{' '}
+                      {enr.employee_details?.department_name || 'Unassigned'}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <Badge
+                      variant={enr.status === 'COMPLETED' ? 'success' : 'info'}
+                      size="sm"
+                    >
+                      {enr.status}
+                    </Badge>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      {enr.progress_percentage || 0}% progress
+                    </p>
+                  </div>
                 </div>
-              )}
+              ))}
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </Modal>
     </div>
   )
 }

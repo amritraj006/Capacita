@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   Users,
   Building2,
@@ -8,67 +8,121 @@ import {
   CheckCircle,
   Award,
   Activity,
-  AlertCircle,
-  Loader2,
+  LayoutDashboard,
 } from 'lucide-react'
 import { dashboardApi } from '../../api/dashboard'
+import {
+  PageHeader,
+  StatCard,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Skeleton,
+  ErrorState,
+  EmptyState,
+} from '../../design-system'
 
-function MetricCard({ title, value, subtext, icon: Icon, color = 'slate' }) {
-  const colorMap = {
-    slate: 'bg-slate-50 text-slate-700',
-    blue: 'bg-blue-50 text-blue-700',
-    emerald: 'bg-emerald-50 text-emerald-700',
-    amber: 'bg-amber-50 text-amber-700',
-    purple: 'bg-purple-50 text-purple-700',
-    indigo: 'bg-indigo-50 text-indigo-700',
-  }
+function RecentActivitiesCard({ activities }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">{title}</p>
-          <p className="text-2xl font-bold text-slate-900">{value}</p>
-          {subtext && <p className="text-xs text-slate-400 mt-1">{subtext}</p>}
+    <Card>
+      <CardHeader className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Activity className="h-4 w-4 text-blue-600" />
+          <div>
+            <CardTitle>Recent Training Activities</CardTitle>
+            <CardDescription>Latest enrollment, assessment, and certification events</CardDescription>
+          </div>
         </div>
-        <span className={`w-9 h-9 rounded-lg flex items-center justify-center ${colorMap[color] || colorMap.slate}`}>
-          <Icon size={18} />
-        </span>
-      </div>
-    </div>
+        <span className="text-xs text-slate-400">Latest records</span>
+      </CardHeader>
+
+      {activities && activities.length > 0 ? (
+        <div className="divide-y divide-slate-100">
+          {activities.map((act) => (
+            <div
+              key={act.id}
+              className="px-6 py-3.5 hover:bg-slate-50/70 transition-colors flex items-start gap-3"
+            >
+              <span className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
+                {act.type === 'CERTIFICATE' ? (
+                  <Award className="h-4 w-4 text-blue-600" />
+                ) : act.type === 'ASSESSMENT' ? (
+                  <CheckCircle className="h-4 w-4 text-emerald-600" />
+                ) : (
+                  <BookOpen className="h-4 w-4 text-blue-600" />
+                )}
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-800 truncate">{act.title}</p>
+                  {act.timestamp && (
+                    <span className="text-[11px] text-slate-400 shrink-0">
+                      {new Date(act.timestamp).toLocaleDateString([], {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">{act.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="p-8">
+          <EmptyState
+            icon={Activity}
+            title="No Training Activity Yet"
+            description="Enrollments, completions, and certifications will appear here as activity occurs."
+          />
+        </div>
+      )}
+    </Card>
   )
 }
 
-export function AdminDashboard() {
+export function AdminDashboard({ onNavigate }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
-    dashboardApi.getAdminDashboard()
-      .then(res => {
-        setData(res)
-        setLoading(false)
-      })
-      .catch(err => {
-        setError(err.message || 'Failed to load administrator dashboard')
-        setLoading(false)
-      })
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const res = await dashboardApi.getAdminDashboard()
+      setData(res)
+    } catch (err) {
+      setError(err.message || 'Failed to load administrator dashboard')
+    } finally {
+      setLoading(false)
+    }
   }, [])
+
+  useEffect(() => {
+    loadDashboard()
+  }, [loadDashboard])
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="animate-spin text-slate-400" size={28} />
+      <div className="space-y-6">
+        <Skeleton className="h-14 w-72" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     )
   }
 
   if (error) {
-    return (
-      <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
-        <AlertCircle size={18} /> {error}
-      </div>
-    )
+    return <ErrorState message={error} onRetry={loadDashboard} />
   }
 
   const {
@@ -79,102 +133,68 @@ export function AdminDashboard() {
     total_active_enrollments = 0,
     completed_training_programs = 0,
     recent_activities = [],
-  } = data
+  } = data || {}
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">Admin Dashboard</h1>
-        <p className="text-sm text-slate-500 mt-0.5">Organization-wide training, enrollment, and completion overview</p>
-      </div>
+      <PageHeader
+        icon={LayoutDashboard}
+        title="Admin Dashboard"
+        description="Organization-wide training, enrollment, and completion overview"
+      />
 
-      {/* Core Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <MetricCard
-          title="Total Employees"
+        <StatCard
+          label="Total Employees"
           value={total_employees}
-          subtext="Registered employee accounts"
+          sublabel="Registered employee accounts"
           icon={Users}
-          color="blue"
+          accent="blue"
+          onClick={onNavigate ? () => onNavigate('employees', 'Employees') : undefined}
         />
-        <MetricCard
-          title="Total Departments"
+        <StatCard
+          label="Total Departments"
           value={total_departments}
-          subtext="Organizational units"
+          sublabel="Organizational units"
           icon={Building2}
-          color="slate"
+          accent="slate"
+          onClick={onNavigate ? () => onNavigate('departments', 'Departments') : undefined}
         />
-        <MetricCard
-          title="Total Courses"
+        <StatCard
+          label="Total Courses"
           value={total_courses}
-          subtext="Available learning resources"
+          sublabel="Available learning resources"
           icon={BookOpen}
-          color="emerald"
+          accent="emerald"
+          onClick={onNavigate ? () => onNavigate('courses', 'Courses') : undefined}
         />
-        <MetricCard
-          title="Total Training Programs"
+        <StatCard
+          label="Total Training Programs"
           value={total_training_programs}
-          subtext="Structured training cohorts"
+          sublabel="Structured training cohorts"
           icon={GraduationCap}
-          color="purple"
+          accent="blue"
+          onClick={onNavigate ? () => onNavigate('training', 'Training Programs') : undefined}
         />
-        <MetricCard
-          title="Active Enrollments"
+        <StatCard
+          label="Active Enrollments"
           value={total_active_enrollments}
-          subtext="Enrolled & in-progress learners"
+          sublabel="Enrolled & in-progress learners"
           icon={UserCheck}
-          color="amber"
+          accent="amber"
+          onClick={onNavigate ? () => onNavigate('enrollments', 'Enrollments') : undefined}
         />
-        <MetricCard
-          title="Completed Training Programs"
+        <StatCard
+          label="Completed Programs"
           value={completed_training_programs}
-          subtext="Programs marked completed"
+          sublabel="Programs marked completed"
           icon={CheckCircle}
-          color="indigo"
+          accent="emerald"
+          onClick={onNavigate ? () => onNavigate('training', 'Training Programs') : undefined}
         />
       </div>
 
-      {/* Recent Training Activities */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Activity size={16} className="text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-800">Recent Training Activities</h2>
-          </div>
-          <span className="text-xs text-slate-400">Latest records</span>
-        </div>
-
-        {recent_activities && recent_activities.length > 0 ? (
-          <div className="divide-y divide-slate-100">
-            {recent_activities.map((act) => (
-              <div key={act.id} className="px-5 py-3 hover:bg-slate-50/60 transition-colors flex items-start gap-3">
-                <span className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center flex-shrink-0 mt-0.5 text-slate-600">
-                  {act.type === 'CERTIFICATE' ? (
-                    <Award size={15} className="text-indigo-600" />
-                  ) : act.type === 'ASSESSMENT' ? (
-                    <CheckCircle size={15} className="text-emerald-600" />
-                  ) : (
-                    <BookOpen size={15} className="text-blue-600" />
-                  )}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-xs font-semibold text-slate-800 truncate">{act.title}</p>
-                    {act.timestamp && (
-                      <span className="text-[11px] text-slate-400 flex-shrink-0">
-                        {new Date(act.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{act.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="p-8 text-center text-sm text-slate-400">No training activity recorded yet.</div>
-        )}
-      </div>
+      <RecentActivitiesCard activities={recent_activities} />
     </div>
   )
 }

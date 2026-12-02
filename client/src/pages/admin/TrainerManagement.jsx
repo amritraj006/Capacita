@@ -195,9 +195,9 @@ export function TrainerManagement() {
             setActiveRoleTab('TRAINER')
             setSearch('')
           }}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
             isTrainerTab
-              ? 'bg-slate-900 text-white shadow-xs'
+              ? 'bg-blue-600 text-white shadow-2xs'
               : 'bg-slate-100 text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -211,9 +211,9 @@ export function TrainerManagement() {
             setActiveRoleTab('ADMIN')
             setSearch('')
           }}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition cursor-pointer ${
             !isTrainerTab
-              ? 'bg-slate-900 text-white shadow-xs'
+              ? 'bg-blue-600 text-white shadow-2xs'
               : 'bg-slate-100 text-slate-600 hover:text-slate-900'
           }`}
         >
