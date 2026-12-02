@@ -22,9 +22,12 @@ export function TableBody({ children }) {
   return <tbody className="divide-y divide-slate-200/80 bg-white text-xs text-slate-700">{children}</tbody>
 }
 
-export function TableRow({ children, className = '', ...props }) {
+export function TableRow({ children, hover = true, className = '', ...props }) {
   return (
-    <tr className={`hover:bg-slate-50/70 transition-colors ${className}`} {...props}>
+    <tr
+      className={`${hover ? 'hover:bg-slate-50/70 transition-colors' : ''} ${className}`}
+      {...props}
+    >
       {children}
     </tr>
   )

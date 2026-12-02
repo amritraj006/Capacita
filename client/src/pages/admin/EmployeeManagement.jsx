@@ -139,7 +139,10 @@ export function EmployeeManagement() {
     setFormError(null)
 
     try {
-      await employeesApi.createEmployee(formData)
+      await employeesApi.createEmployee({
+        ...formData,
+        department_id: formData.department_id || null,
+      })
       showToast('success', 'Created', `Employee ${formData.employee_id} created successfully.`)
       setCreateModalOpen(false)
       fetchEmployees()

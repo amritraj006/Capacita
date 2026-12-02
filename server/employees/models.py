@@ -17,7 +17,7 @@ class Employee(models.Model):
     )
     employee_id = models.CharField(max_length=50, unique=True, db_index=True)
     designation = models.CharField(max_length=150)
-    joining_date = models.DateField(default=timezone.now)
+    joining_date = models.DateField(default=timezone.localdate)
     phone = models.CharField(max_length=20, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

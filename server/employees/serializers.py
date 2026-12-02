@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.utils import timezone
 from .models import Employee
 from departments.models import Department
 
@@ -47,20 +48,28 @@ class EmployeeSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'role', 'created_at', 'updated_at', 'department_name', 'department_code']
 
     def validate_employee_id(self, value):
-        return value.strip().upper()
+        normalized = value.strip().upper()
+        qs = Employee.objects.filter(employee_id=normalized)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError(f"Employee ID '{normalized}' already exists.")
+        return normalized
 
     def create(self, validated_data):
         user_data = validated_data.pop('user', {})
-        email = user_data.get('email', '').lower()
+        email = user_data.get('email', '').strip().lower()
         password = validated_data.pop('password', None) or 'CapacitaEmp@2026'
+        if not validated_data.get('joining_date'):
+            validated_data['joining_date'] = timezone.localdate()
 
         with transaction.atomic():
             # Check if user already exists
             user, created = User.objects.get_or_create(
                 email=email,
                 defaults={
-                    'first_name': user_data.get('first_name', ''),
-                    'last_name': user_data.get('last_name', ''),
+                    'first_name': user_data.get('first_name', '').strip(),
+                    'last_name': user_data.get('last_name', '').strip(),
                     'role': User.Role.EMPLOYEE,  # Always Employee for employee records
                 }
             )

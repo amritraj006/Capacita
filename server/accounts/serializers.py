@@ -125,6 +125,8 @@ class UserAdminSerializer(serializers.ModelSerializer):
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     """Extends TokenObtainPair to return user details alongside the JWT token pair."""
     def validate(self, attrs):
+        if self.username_field in attrs and isinstance(attrs[self.username_field], str):
+            attrs[self.username_field] = attrs[self.username_field].strip().lower()
         data = super().validate(attrs)
         trainer_status = None
         if self.user.role == User.Role.TRAINER:
