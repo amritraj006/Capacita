@@ -66,7 +66,8 @@ export const trainingApi = {
       method: 'POST',
       body: JSON.stringify(data),
     })
-    const result = await res.json()
+    const contentType = res.headers.get('content-type') || ''
+    const result = contentType.includes('application/json') ? await res.json() : {}
     if (!res.ok) throw new Error(result.detail || 'Failed to enroll participants')
     return result
   },

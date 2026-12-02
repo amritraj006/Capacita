@@ -58,7 +58,7 @@ class TrainingProgramViewSet(viewsets.ModelViewSet):
         program = self.get_object()
         employee_ids = request.data.get('employee_ids', [])
         department_id = request.data.get('department_id')
-        enrollment_type = request.data.get('enrollment_type', Enrollment.EnrollmentType.MANDATORY)
+        enrollment_type = request.data.get('enrollment_type', Enrollment.Type.MANDATORY)
 
         target_employees = Employee.objects.filter(is_active=True)
         if department_id:
@@ -76,20 +76,26 @@ class TrainingProgramViewSet(viewsets.ModelViewSet):
         skipped_count = 0
 
         for emp in target_employees:
-            exists = Enrollment.objects.filter(
+            existing = Enrollment.objects.filter(
                 employee=emp, training_program=program
-            ).exclude(status=Enrollment.Status.DROPPED).exists()
-            if exists:
+            ).first()
+            if existing and existing.status != Enrollment.Status.DROPPED:
                 skipped_count += 1
                 continue
-            if current_active_count + enrolled_count >= program.max_participants:
+            if current_active_count + enrolled_count >= (program.max_participants or 30):
                 break
-            Enrollment.objects.create(
-                employee=emp,
-                training_program=program,
-                enrolled_by=request.user,
-                enrollment_type=enrollment_type,
-            )
+            if existing and existing.status == Enrollment.Status.DROPPED:
+                existing.status = Enrollment.Status.ENROLLED
+                existing.enrolled_by = request.user
+                existing.enrollment_type = enrollment_type
+                existing.save()
+            else:
+                Enrollment.objects.create(
+                    employee=emp,
+                    training_program=program,
+                    enrolled_by=request.user,
+                    enrollment_type=enrollment_type,
+                )
             enrolled_count += 1
 
         return Response({
