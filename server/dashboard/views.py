@@ -144,17 +144,31 @@ class TrainerDashboardView(APIView):
             )
 
         user = request.user
-        # Programs led by trainer
+        # Programs led by trainer (annotated with enrollment counts in 1 query)
         programs_qs = TrainingProgram.objects.filter(lead_trainer=user)
         if not programs_qs.exists() and user.role == 'ADMIN':
             programs_qs = TrainingProgram.objects.all()
 
-        assigned_programs_data = []
-        all_program_ids = list(programs_qs.values_list('id', flat=True))
+        programs_list = list(
+            programs_qs.annotate(
+                enrolled_count=Count('enrollments', distinct=True),
+                completed_count=Count(
+                    'enrollments',
+                    filter=Q(enrollments__status=Enrollment.Status.COMPLETED),
+                    distinct=True,
+                ),
+            )
+        )
 
-        for prog in programs_qs:
-            enr_count = Enrollment.objects.filter(training_program=prog).count()
-            comp_count = Enrollment.objects.filter(training_program=prog, status=Enrollment.Status.COMPLETED).count()
+        assigned_programs_data = []
+        upcoming = []
+        upcoming_programs_count = 0
+        ongoing_programs_count = 0
+        completed_programs_count = 0
+        all_program_ids = []
+
+        for prog in programs_list:
+            all_program_ids.append(prog.id)
             assigned_programs_data.append({
                 'id': prog.id,
                 'code': prog.code,
@@ -163,17 +177,42 @@ class TrainerDashboardView(APIView):
                 'start_date': prog.start_date,
                 'end_date': prog.end_date,
                 'location_or_link': prog.location_or_link,
-                'enrolled_count': enr_count,
-                'completed_count': comp_count,
+                'enrolled_count': prog.enrolled_count,
+                'completed_count': prog.completed_count,
             })
+            if prog.status == TrainingProgram.Status.SCHEDULED:
+                upcoming_programs_count += 1
+            elif prog.status == TrainingProgram.Status.IN_PROGRESS:
+                ongoing_programs_count += 1
+            elif prog.status == TrainingProgram.Status.COMPLETED:
+                completed_programs_count += 1
+
+            if prog.status in [TrainingProgram.Status.SCHEDULED, TrainingProgram.Status.IN_PROGRESS]:
+                upcoming.append({
+                    'id': prog.id,
+                    'title': prog.title,
+                    'code': prog.code,
+                    'status': prog.status,
+                    'start_date': prog.start_date,
+                    'end_date': prog.end_date,
+                    'location': prog.location_or_link or 'Virtual Classroom',
+                })
 
         # Assigned employees across trainer programs
-        trainer_enrollments = Enrollment.objects.filter(training_program_id__in=all_program_ids).select_related('employee__user', 'employee__department')
-        assigned_emp_ids = set(trainer_enrollments.values_list('employee_id', flat=True))
+        trainer_enrollments = list(
+            Enrollment.objects.filter(training_program_id__in=all_program_ids)
+            .select_related('employee__user', 'employee__department')
+        )
+        assigned_emp_ids = {enr.employee_id for enr in trainer_enrollments}
         assigned_employees_count = len(assigned_emp_ids)
 
         assigned_employees_list = []
-        for emp in Employee.objects.filter(id__in=assigned_emp_ids).select_related('user', 'department')[:10]:
+        seen_emps = set()
+        for enr in trainer_enrollments:
+            emp = enr.employee
+            if emp.id in seen_emps:
+                continue
+            seen_emps.add(emp.id)
             assigned_employees_list.append({
                 'id': emp.id,
                 'employee_id': emp.employee_id,
@@ -182,20 +221,8 @@ class TrainerDashboardView(APIView):
                 'department': emp.department.name if emp.department else 'Unassigned',
                 'designation': emp.designation or '',
             })
-
-        # Upcoming training activities
-        today = timezone.now().date()
-        upcoming = []
-        for prog in programs_qs.filter(status__in=[TrainingProgram.Status.SCHEDULED, TrainingProgram.Status.IN_PROGRESS]):
-            upcoming.append({
-                'id': prog.id,
-                'title': prog.title,
-                'code': prog.code,
-                'status': prog.status,
-                'start_date': prog.start_date,
-                'end_date': prog.end_date,
-                'location': prog.location_or_link or 'Virtual Classroom',
-            })
+            if len(assigned_employees_list) >= 10:
+                break
 
         # Learner progress in trainer's domain
         total_modules_completed = ModuleProgress.objects.filter(
@@ -203,10 +230,10 @@ class TrainerDashboardView(APIView):
             is_completed=True
         ).count()
         total_enrollments_count = len(trainer_enrollments)
-        completed_enrollments_count = trainer_enrollments.filter(status=Enrollment.Status.COMPLETED).count()
+        completed_enrollments_count = sum(1 for e in trainer_enrollments if e.status == Enrollment.Status.COMPLETED)
         cohort_completion_rate = round((completed_enrollments_count / total_enrollments_count * 100), 1) if total_enrollments_count > 0 else 0
 
-        # Assessment metrics
+        # Assessment metrics (single aggregate query)
         assessments_qs = Assessment.objects.filter(
             Q(training_program_id__in=all_program_ids) | Q(created_by=user)
         )
@@ -214,20 +241,21 @@ class TrainerDashboardView(APIView):
             assessments_qs = Assessment.objects.all()
 
         assessment_ids = list(assessments_qs.values_list('id', flat=True))
-        submissions_qs = AssessmentSubmission.objects.filter(assessment_id__in=assessment_ids)
-        total_submissions = submissions_qs.count()
-        pending_evaluations = submissions_qs.filter(Q(evaluated_at__isnull=True) | Q(status=AssessmentSubmission.Status.SUBMITTED)).count()
-        passed_submissions = submissions_qs.filter(is_passed=True).count()
-        avg_score_res = submissions_qs.aggregate(avg=Avg('percentage'))['avg']
-        if avg_score_res is None:
-            avg_score_res = submissions_qs.aggregate(avg=Avg('score'))['avg']
-        avg_score = round(float(avg_score_res), 1) if avg_score_res is not None else 0
+        sub_stats = AssessmentSubmission.objects.filter(assessment_id__in=assessment_ids).aggregate(
+            total_submissions=Count('id'),
+            pending_evaluations=Count('id', filter=Q(evaluated_at__isnull=True) | Q(status=AssessmentSubmission.Status.SUBMITTED)),
+            passed_submissions=Count('id', filter=Q(is_passed=True)),
+            avg_pct=Avg('percentage'),
+            avg_score=Avg('score'),
+        )
+        avg_val = sub_stats['avg_pct'] if sub_stats['avg_pct'] is not None else sub_stats['avg_score']
+        avg_score = round(float(avg_val), 1) if avg_val is not None else 0
 
         return Response({
             'assigned_programs_count': len(assigned_programs_data),
-            'upcoming_programs_count': programs_qs.filter(status=TrainingProgram.Status.SCHEDULED).count(),
-            'ongoing_programs_count': programs_qs.filter(status=TrainingProgram.Status.IN_PROGRESS).count(),
-            'completed_programs_count': programs_qs.filter(status=TrainingProgram.Status.COMPLETED).count(),
+            'upcoming_programs_count': upcoming_programs_count,
+            'ongoing_programs_count': ongoing_programs_count,
+            'completed_programs_count': completed_programs_count,
             'assigned_programs': assigned_programs_data,
             'assigned_employees_count': assigned_employees_count,
             'assigned_employees': assigned_employees_list,
@@ -239,10 +267,10 @@ class TrainerDashboardView(APIView):
                 'modules_completed': total_modules_completed,
             },
             'assessment_info': {
-                'total_assessments': assessments_qs.count(),
-                'total_submissions': total_submissions,
-                'pending_evaluations': pending_evaluations,
-                'passed_submissions': passed_submissions,
+                'total_assessments': len(assessment_ids),
+                'total_submissions': sub_stats['total_submissions'] or 0,
+                'pending_evaluations': sub_stats['pending_evaluations'] or 0,
+                'passed_submissions': sub_stats['passed_submissions'] or 0,
                 'average_score': avg_score,
             }
         })
@@ -273,15 +301,17 @@ class EmployeeDashboardView(APIView):
 
         employee = user.employee_profile
 
-        # Course enrollments
-        course_enrs = Enrollment.objects.filter(employee=employee, course__isnull=False).select_related('course')
+        # Course enrollments (prefetched to avoid N+1 module/progress queries)
+        course_enrs = Enrollment.objects.filter(
+            employee=employee, course__isnull=False
+        ).select_related('course').prefetch_related('course__modules', 'module_progress')
         assigned_courses = []
         completed_courses = []
 
         for enr in course_enrs:
             c = enr.course
-            total_m = c.modules.count()
-            comp_m = enr.module_progress.filter(is_completed=True).count()
+            total_m = len(c.modules.all())
+            comp_m = sum(1 for mp in enr.module_progress.all() if mp.is_completed)
             pct = round((comp_m / total_m * 100), 1) if total_m > 0 else 0
             item = {
                 'enrollment_id': enr.id,
@@ -390,53 +420,71 @@ class ReportsView(APIView):
         if request.user.role not in ['ADMIN', 'TRAINER']:
             return Response({'detail': 'Administrator or Trainer access required for reports.'}, status=status.HTTP_403_FORBIDDEN)
 
-        # 1. Department-wise Training Participation
+        # 1. Department-wise Training Participation (annotated in 1 query)
         dept_report = []
-        for dept in Department.objects.all():
-            emp_ids = dept.employees.values_list('id', flat=True)
-            emp_count = len(emp_ids)
-            enrs = Enrollment.objects.filter(employee_id__in=emp_ids)
-            total_enr = enrs.count()
-            comp_enr = enrs.filter(status=Enrollment.Status.COMPLETED).count()
-            rate = round((comp_enr / total_enr * 100), 1) if total_enr > 0 else 0
+        depts = Department.objects.annotate(
+            employee_count=Count('employees', distinct=True),
+            total_enrollments=Count('employees__enrollments', distinct=True),
+            completed_enrollments=Count(
+                'employees__enrollments',
+                filter=Q(employees__enrollments__status=Enrollment.Status.COMPLETED),
+                distinct=True,
+            ),
+        )
+        for dept in depts:
+            tot = dept.total_enrollments or 0
+            comp = dept.completed_enrollments or 0
+            rate = round((comp / tot * 100), 1) if tot > 0 else 0
             dept_report.append({
                 'department_id': dept.id,
                 'department_name': dept.name,
-                'employee_count': emp_count,
-                'total_enrollments': total_enr,
-                'completed_enrollments': comp_enr,
+                'employee_count': dept.employee_count or 0,
+                'total_enrollments': tot,
+                'completed_enrollments': comp,
                 'completion_rate': rate,
             })
 
-        # 2. Employee Learning Progress
+        # 2. Employee Learning Progress (annotated in 1 query)
         emp_report = []
-        for emp in Employee.objects.select_related('user', 'department').all():
-            enrs = Enrollment.objects.filter(employee=emp)
-            tot = enrs.count()
-            comp = enrs.filter(status=Enrollment.Status.COMPLETED).count()
-            in_prog = enrs.filter(status=Enrollment.Status.IN_PROGRESS).count()
-            mods_done = ModuleProgress.objects.filter(enrollment__employee=emp, is_completed=True).count()
-            certs_count = Certificate.objects.filter(employee=emp, status=Certificate.Status.ACTIVE).count()
+        emps = Employee.objects.select_related('user', 'department').annotate(
+            total_enrollments=Count('enrollments', distinct=True),
+            completed=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.COMPLETED), distinct=True),
+            in_progress=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.IN_PROGRESS), distinct=True),
+            modules_completed=Count(
+                'enrollments__module_progress',
+                filter=Q(enrollments__module_progress__is_completed=True),
+                distinct=True,
+            ),
+            certificates_count=Count(
+                'certificates',
+                filter=Q(certificates__status=Certificate.Status.ACTIVE),
+                distinct=True,
+            ),
+        )
+        for emp in emps:
             emp_report.append({
                 'id': emp.id,
                 'employee_id': emp.employee_id,
                 'name': f"{emp.user.first_name} {emp.user.last_name}",
                 'department': emp.department.name if emp.department else 'Unassigned',
                 'designation': emp.designation or '',
-                'total_enrollments': tot,
-                'completed': comp,
-                'in_progress': in_prog,
-                'modules_completed': mods_done,
-                'certificates_count': certs_count,
+                'total_enrollments': emp.total_enrollments or 0,
+                'completed': emp.completed or 0,
+                'in_progress': emp.in_progress or 0,
+                'modules_completed': emp.modules_completed or 0,
+                'certificates_count': emp.certificates_count or 0,
             })
 
-        # 3. Course Completion Report
+        # 3. Course Completion Report (annotated in 1 query)
         course_report = []
-        for c in Course.objects.all():
-            enrs = Enrollment.objects.filter(course=c)
-            tot = enrs.count()
-            comp = enrs.filter(status=Enrollment.Status.COMPLETED).count()
-            in_prog = enrs.filter(status=Enrollment.Status.IN_PROGRESS).count()
+        courses = Course.objects.annotate(
+            total_enrolled=Count('enrollments', distinct=True),
+            completed=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.COMPLETED), distinct=True),
+            in_progress=Count('enrollments', filter=Q(enrollments__status=Enrollment.Status.IN_PROGRESS), distinct=True),
+        )
+        for c in courses:
+            tot = c.total_enrolled or 0
+            comp = c.completed or 0
             rate = round((comp / tot * 100), 1) if tot > 0 else 0
             course_report.append({
                 'course_id': c.id,
@@ -445,17 +493,22 @@ class ReportsView(APIView):
                 'category': c.category,
                 'level': c.level,
                 'total_enrolled': tot,
-                'in_progress': in_prog,
+                'in_progress': c.in_progress or 0,
                 'completed': comp,
                 'completion_rate': rate,
             })
 
-        # 4. Training Activity Report
+        # 4. Training Activity Report (annotated in 1 query)
         training_report = []
-        for tp in TrainingProgram.objects.select_related('lead_trainer').all():
-            enrs = Enrollment.objects.filter(training_program=tp)
-            tot = enrs.count()
-            comp = enrs.filter(status=Enrollment.Status.COMPLETED).count()
+        trainings = TrainingProgram.objects.select_related('lead_trainer').annotate(
+            enrolled_participants=Count('enrollments', distinct=True),
+            completed_participants=Count(
+                'enrollments',
+                filter=Q(enrollments__status=Enrollment.Status.COMPLETED),
+                distinct=True,
+            ),
+        )
+        for tp in trainings:
             trainer_name = f"{tp.lead_trainer.first_name} {tp.lead_trainer.last_name}" if tp.lead_trainer else 'Unassigned'
             training_report.append({
                 'training_id': tp.id,
@@ -466,22 +519,29 @@ class ReportsView(APIView):
                 'start_date': tp.start_date,
                 'end_date': tp.end_date,
                 'max_participants': tp.max_participants,
-                'enrolled_participants': tot,
-                'completed_participants': comp,
+                'enrolled_participants': tp.enrolled_participants or 0,
+                'completed_participants': tp.completed_participants or 0,
             })
 
-        # 5. Assessment Performance Report
+        # 5. Assessment Performance Report (annotated in 1 query)
         assessment_report = []
-        for asm in Assessment.objects.select_related('course', 'training_program').all():
-            subs = AssessmentSubmission.objects.filter(assessment=asm)
-            tot_subs = subs.count()
-            passed = subs.filter(is_passed=True).count()
-            failed = subs.filter(is_passed=False, status=AssessmentSubmission.Status.EVALUATED).count()
+        assessments = Assessment.objects.select_related('course', 'training_program').annotate(
+            total_submissions=Count('submissions', distinct=True),
+            passed_count=Count('submissions', filter=Q(submissions__is_passed=True), distinct=True),
+            failed_count=Count(
+                'submissions',
+                filter=Q(submissions__is_passed=False, submissions__status=AssessmentSubmission.Status.EVALUATED),
+                distinct=True,
+            ),
+            avg_pct=Avg('submissions__percentage'),
+            avg_score=Avg('submissions__score'),
+        )
+        for asm in assessments:
+            tot_subs = asm.total_submissions or 0
+            passed = asm.passed_count or 0
             pass_rate = round((passed / tot_subs * 100), 1) if tot_subs > 0 else 0
-            avg_score_res = subs.aggregate(avg=Avg('percentage'))['avg']
-            if avg_score_res is None:
-                avg_score_res = subs.aggregate(avg=Avg('score'))['avg']
-            avg_score = round(float(avg_score_res), 1) if avg_score_res is not None else 0
+            avg_val = asm.avg_pct if asm.avg_pct is not None else asm.avg_score
+            avg_score = round(float(avg_val), 1) if avg_val is not None else 0
             target = asm.course.title if asm.course else (asm.training_program.title if asm.training_program else 'General')
             assessment_report.append({
                 'assessment_id': asm.id,
@@ -491,7 +551,7 @@ class ReportsView(APIView):
                 'passing_percentage': asm.passing_percentage,
                 'total_submissions': tot_subs,
                 'passed_count': passed,
-                'failed_count': failed,
+                'failed_count': asm.failed_count or 0,
                 'pass_rate': pass_rate,
                 'average_score': avg_score,
             })

@@ -1,10 +1,12 @@
-from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
-from .models import TrainerApplication
+from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
 from departments.models import Department
+from .models import TrainerApplication
+from .permissions import is_last_active_admin
 
 User = get_user_model()
 
@@ -70,19 +72,14 @@ class UserAdminSerializer(serializers.ModelSerializer):
         return email
 
     def validate(self, attrs):
-        # Protect the last active admin from being deactivated or having their role changed
-        if self.instance and self.instance.role == User.Role.ADMIN and self.instance.is_active:
+        # Protect the last active admin from deactivation or role demotion.
+        if self.instance and is_last_active_admin(self.instance):
             new_is_active = attrs.get('is_active', self.instance.is_active)
             new_role = attrs.get('role', self.instance.role)
             if not new_is_active or new_role != User.Role.ADMIN:
-                other_active_admins = User.objects.filter(
-                    role=User.Role.ADMIN,
-                    is_active=True
-                ).exclude(pk=self.instance.pk).count()
-                if other_active_admins == 0:
-                    raise serializers.ValidationError(
-                        "Cannot deactivate or change the role of the last active administrator account."
-                    )
+                raise serializers.ValidationError(
+                    "Cannot deactivate or change the role of the last active administrator account."
+                )
         return attrs
 
     def create(self, validated_data):

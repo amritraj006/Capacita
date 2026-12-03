@@ -1,8 +1,8 @@
 from rest_framework import viewsets, permissions, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.db.models import Q
 from django.utils import timezone
-from django.db.models import Max, Count, Q
 from decimal import Decimal
 from .models import Assessment, Question, AssessmentSubmission, SubmissionAnswer
 from .serializers import (
@@ -101,14 +101,19 @@ class AssessmentViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(assessments, many=True)
         data = serializer.data
 
-        # Annotate employee's previous attempts and pass status
+        # Fetch all employee submissions in one query and map by assessment_id
+        assessment_ids = [item['id'] for item in data]
+        subs_by_assessment = {}
+        for sub in AssessmentSubmission.objects.filter(
+            assessment_id__in=assessment_ids, employee=employee
+        ).order_by('-score'):
+            subs_by_assessment.setdefault(sub.assessment_id, []).append(sub)
+
         for item in data:
-            subs = AssessmentSubmission.objects.filter(
-                assessment_id=item['id'], employee=employee
-            )
-            item['attempt_count'] = subs.count()
-            item['has_passed'] = subs.filter(is_passed=True).exists()
-            best_sub = subs.order_by('-score').first()
+            subs = subs_by_assessment.get(item['id'], [])
+            best_sub = subs[0] if subs else None
+            item['attempt_count'] = len(subs)
+            item['has_passed'] = any(s.is_passed for s in subs)
             item['best_score'] = best_sub.score if best_sub else None
             item['best_percentage'] = best_sub.percentage if best_sub else None
 

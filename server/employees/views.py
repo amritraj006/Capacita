@@ -1,11 +1,12 @@
-from rest_framework import viewsets, status, filters
+from django.contrib.auth import get_user_model
+from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.db.models import Q
-from django.contrib.auth import get_user_model
+
+from accounts.permissions import is_last_active_admin
 from .models import Employee
-from .serializers import EmployeeSerializer
 from .permissions import EmployeePermission
+from .serializers import EmployeeSerializer
 
 User = get_user_model()
 
@@ -49,24 +50,16 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         """Activates or deactivates an employee and their corresponding login user."""
         employee = self.get_object()
         new_status = not employee.is_active
-
-        # Guard against deactivating the last active administrator if the linked user is an admin
         user = employee.user
-        if user.role == User.Role.ADMIN and user.is_active and not new_status:
-            other_active_admins = User.objects.filter(
-                role=User.Role.ADMIN,
-                is_active=True
-            ).exclude(pk=user.pk).count()
-            if other_active_admins == 0:
-                return Response(
-                    {"detail": "Cannot deactivate the last active administrator account."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+
+        if not new_status and is_last_active_admin(user):
+            return Response(
+                {"detail": "Cannot deactivate the last active administrator account."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         employee.is_active = new_status
         employee.save()
-
-        # Update linked user account
         user.is_active = new_status
         user.save()
 
@@ -78,17 +71,11 @@ class EmployeeViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         employee = self.get_object()
-        user = employee.user
-        if user.role == User.Role.ADMIN and user.is_active:
-            other_active_admins = User.objects.filter(
-                role=User.Role.ADMIN,
-                is_active=True
-            ).exclude(pk=user.pk).count()
-            if other_active_admins == 0:
-                return Response(
-                    {"detail": "Cannot delete the last active administrator account."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        if is_last_active_admin(employee.user):
+            return Response(
+                {"detail": "Cannot delete the last active administrator account."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         return super().destroy(request, *args, **kwargs)
 
     @action(detail=False, methods=['get', 'patch'])

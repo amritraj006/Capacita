@@ -239,25 +239,31 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
             return Response({"detail": "No employee profile found."}, status=status.HTTP_404_NOT_FOUND)
 
         employee = user.employee_profile
-        enrollments = Enrollment.objects.filter(employee=employee).select_related(
-            'course',
-            'training_program__lead_trainer',
-            'enrolled_by'
-        ).prefetch_related('module_progress', 'course__modules')
+        enrollments = list(
+            Enrollment.objects.filter(employee=employee)
+            .select_related(
+                'employee__user',
+                'employee__department',
+                'course',
+                'training_program__lead_trainer',
+                'enrolled_by',
+            )
+            .prefetch_related('module_progress', 'course__modules', 'training_program__courses__modules')
+        )
 
         course_enrollments = [e for e in enrollments if e.course is not None]
         training_enrollments = [e for e in enrollments if e.training_program is not None]
 
-        completed_count = enrollments.filter(status=Enrollment.Status.COMPLETED).count()
-        in_progress_count = enrollments.filter(status=Enrollment.Status.IN_PROGRESS).count()
-        enrolled_count = enrollments.filter(status=Enrollment.Status.ENROLLED).count()
+        completed_count = sum(1 for e in enrollments if e.status == Enrollment.Status.COMPLETED)
+        in_progress_count = sum(1 for e in enrollments if e.status == Enrollment.Status.IN_PROGRESS)
+        enrolled_count = sum(1 for e in enrollments if e.status == Enrollment.Status.ENROLLED)
 
         serialized_courses = EnrollmentSerializer(course_enrollments, many=True).data
         serialized_trainings = EnrollmentSerializer(training_enrollments, many=True).data
 
         return Response({
             'summary': {
-                'total_assigned': enrollments.count(),
+                'total_assigned': len(enrollments),
                 'completed': completed_count,
                 'in_progress': in_progress_count,
                 'not_started': enrolled_count,

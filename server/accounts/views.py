@@ -1,31 +1,48 @@
-from rest_framework import status, views, permissions, viewsets, filters
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.utils import timezone
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes, force_str
 from django.db.models import Q
+from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from rest_framework import filters, permissions, status, views, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import TrainerApplication
+from .permissions import IsAdmin, IsEmployee, IsTrainer, is_last_active_admin
 from .serializers import (
-    UserSerializer,
-    UserAdminSerializer,
-    RegisterSerializer,
-    CustomTokenObtainPairSerializer,
     ChangePasswordSerializer,
-    PasswordResetRequestSerializer,
+    CustomTokenObtainPairSerializer,
     PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
+    RegisterSerializer,
     TrainerApplicationSerializer,
     TrainerApplySerializer,
     TrainerReapplySerializer,
+    UserAdminSerializer,
+    UserSerializer,
 )
-from .permissions import IsAdmin, IsTrainer, IsEmployee, is_trainer_approved
 
 User = get_user_model()
+
+
+def _archive_application_snapshot(application, rejection_reason=None, reviewed_at=None):
+    """Append the current application fields to its history JSON list."""
+    entry = {
+        "submitted_at": application.created_at.isoformat() if application.created_at else None,
+        "reviewed_at": reviewed_at.isoformat() if reviewed_at else None,
+        "rejection_reason": rejection_reason if rejection_reason is not None else application.rejection_reason,
+        "qualifications": application.qualifications,
+        "experience": application.experience,
+        "skills": application.skills,
+        "introduction": application.introduction,
+        "department_id": application.department_id,
+    }
+    history = list(application.history or [])
+    history.append(entry)
+    application.history = history
 
 
 class UserManagementViewSet(viewsets.ModelViewSet):
@@ -63,17 +80,11 @@ class UserManagementViewSet(viewsets.ModelViewSet):
         if user == request.user:
             return Response({"detail": "You cannot deactivate your own account."}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Prevent deactivating the last active administrator
-        if user.role == User.Role.ADMIN and user.is_active:
-            other_active_admins = User.objects.filter(
-                role=User.Role.ADMIN,
-                is_active=True
-            ).exclude(pk=user.pk).count()
-            if other_active_admins == 0:
-                return Response(
-                    {"detail": "Cannot deactivate the last active administrator account."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        if user.is_active and is_last_active_admin(user):
+            return Response(
+                {"detail": "Cannot deactivate the last active administrator account."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         user.is_active = not user.is_active
         user.save(update_fields=['is_active'])
@@ -91,17 +102,11 @@ class UserManagementViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Prevent deleting the last active administrator
-        if user.role == User.Role.ADMIN and user.is_active:
-            other_active_admins = User.objects.filter(
-                role=User.Role.ADMIN,
-                is_active=True
-            ).exclude(pk=user.pk).count()
-            if other_active_admins == 0:
-                return Response(
-                    {"detail": "Cannot delete the last active administrator account."},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        if is_last_active_admin(user):
+            return Response(
+                {"detail": "Cannot delete the last active administrator account."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         return super().destroy(request, *args, **kwargs)
 
@@ -219,51 +224,33 @@ class TrainerReapplyView(views.APIView):
             )
 
         serializer = TrainerReapplySerializer(data=request.data)
-        if serializer.is_valid():
-            # Archive previous rejected state into history
-            archive_entry = {
-                "submitted_at": application.created_at.isoformat() if application.created_at else None,
-                "reviewed_at": application.reviewed_at.isoformat() if application.reviewed_at else None,
-                "rejection_reason": application.rejection_reason,
-                "qualifications": application.qualifications,
-                "experience": application.experience,
-                "skills": application.skills,
-                "introduction": application.introduction,
-                "department_id": application.department_id,
-            }
-            history = list(application.history or [])
-            history.append(archive_entry)
-            application.history = history
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-            # Update with new application details
-            application.qualifications = serializer.validated_data['qualifications'].strip()
-            application.experience = serializer.validated_data['experience'].strip()
-            application.skills = serializer.validated_data['skills'].strip()
-            application.introduction = serializer.validated_data['introduction'].strip()
-            if 'department_id' in serializer.validated_data:
-                application.department = serializer.validated_data['department_id']
+        _archive_application_snapshot(application, reviewed_at=application.reviewed_at)
 
-            application.status = TrainerApplication.Status.PENDING
-            application.rejection_reason = ''
-            application.reviewed_by = None
-            application.reviewed_at = None
-            application.save()
+        application.qualifications = serializer.validated_data['qualifications'].strip()
+        application.experience = serializer.validated_data['experience'].strip()
+        application.skills = serializer.validated_data['skills'].strip()
+        application.introduction = serializer.validated_data['introduction'].strip()
+        if 'department_id' in serializer.validated_data:
+            application.department = serializer.validated_data['department_id']
 
-            # Update user info if provided
-            if serializer.validated_data.get('first_name'):
-                user.first_name = serializer.validated_data['first_name'].strip()
-            if serializer.validated_data.get('last_name'):
-                user.last_name = serializer.validated_data['last_name'].strip()
-            if serializer.validated_data.get('phone'):
-                user.phone = serializer.validated_data['phone'].strip()
-            user.save()
+        application.status = TrainerApplication.Status.PENDING
+        application.rejection_reason = ''
+        application.reviewed_by = None
+        application.reviewed_at = None
+        application.save()
 
-            return Response({
-                "detail": "Application resubmitted successfully and is now pending review.",
-                "application": TrainerApplicationSerializer(application).data
-            }, status=status.HTTP_200_OK)
+        for field in ('first_name', 'last_name', 'phone'):
+            if serializer.validated_data.get(field):
+                setattr(user, field, serializer.validated_data[field].strip())
+        user.save()
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response({
+            "detail": "Application resubmitted successfully and is now pending review.",
+            "application": TrainerApplicationSerializer(application).data
+        }, status=status.HTTP_200_OK)
 
 
 class TrainerDeleteAccountView(views.APIView):
@@ -339,25 +326,13 @@ class TrainerApplicationViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Archive to history
-        archive_entry = {
-            "submitted_at": app.created_at.isoformat() if app.created_at else None,
-            "reviewed_at": timezone.now().isoformat(),
-            "rejection_reason": reason,
-            "qualifications": app.qualifications,
-            "experience": app.experience,
-            "skills": app.skills,
-            "introduction": app.introduction,
-            "department_id": app.department_id,
-        }
-        history = list(app.history or [])
-        history.append(archive_entry)
-        app.history = history
+        now = timezone.now()
+        _archive_application_snapshot(app, rejection_reason=reason, reviewed_at=now)
 
         app.status = TrainerApplication.Status.REJECTED
         app.rejection_reason = reason
         app.reviewed_by = request.user
-        app.reviewed_at = timezone.now()
+        app.reviewed_at = now
         app.save()
 
         return Response({

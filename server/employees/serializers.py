@@ -1,9 +1,11 @@
-from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
-from .models import Employee
+from rest_framework import serializers
+
+from accounts.permissions import is_last_active_admin
 from departments.models import Department
+from .models import Employee
 
 User = get_user_model()
 
@@ -96,21 +98,12 @@ class EmployeeSerializer(serializers.ModelSerializer):
                 user.email = user_data['email']
             user.save()
 
-            # If employee is deactivated, guard against deactivating last active admin if user is admin
-            if 'is_active' in validated_data and not validated_data['is_active']:
-                if user.role == User.Role.ADMIN and user.is_active:
-                    other_active_admins = User.objects.filter(
-                        role=User.Role.ADMIN,
-                        is_active=True
-                    ).exclude(pk=user.pk).count()
-                    if other_active_admins == 0:
-                        raise serializers.ValidationError(
-                            "Cannot deactivate the last active administrator account."
-                        )
-                user.is_active = False
-                user.save()
-            elif 'is_active' in validated_data and validated_data['is_active']:
-                user.is_active = True
+            if 'is_active' in validated_data:
+                if not validated_data['is_active'] and is_last_active_admin(user):
+                    raise serializers.ValidationError(
+                        "Cannot deactivate the last active administrator account."
+                    )
+                user.is_active = validated_data['is_active']
                 user.save()
 
             return super().update(instance, validated_data)
