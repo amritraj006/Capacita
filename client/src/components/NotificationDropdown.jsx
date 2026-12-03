@@ -29,7 +29,7 @@ function NotificationIcon({ type }) {
   }
 }
 
-export function NotificationDropdown() {
+export function NotificationDropdown({ role, onNavigate }) {
   const [isOpen, setIsOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
@@ -79,6 +79,36 @@ export function NotificationDropdown() {
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
   }, [])
+
+  const handleNotificationClick = async (notif) => {
+    if (!notif.is_read) {
+      try {
+        await notificationsApi.markAsRead(notif.id)
+        setNotifications(prev => prev.map(n => n.id === notif.id ? { ...n, is_read: true } : n))
+        setUnreadCount(prev => Math.max(0, prev - 1))
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    if (onNavigate) {
+      const type = notif.notification_type
+      if (role === 'ADMIN') {
+        if (type === 'TRAINING_ASSIGNMENT') onNavigate('trainer-applications', 'Trainer Applications')
+        else if (type === 'ENROLLMENT_UPDATE') onNavigate('enrollments', 'Enrollments')
+        else onNavigate('dashboard', 'Dashboard')
+      } else if (role === 'TRAINER') {
+        if (type === 'TRAINING_ASSIGNMENT') onNavigate('my-programs', 'My Training Programs')
+        else if (type === 'ASSESSMENT') onNavigate('assessments', 'Assessments')
+        else onNavigate('dashboard', 'Dashboard')
+      } else {
+        if (type === 'ENROLLMENT_UPDATE' || type === 'UPCOMING_TRAINING') onNavigate('my-learning', 'My Learning')
+        else if (type === 'ASSESSMENT') onNavigate('my-assessments', 'My Assessments')
+        else if (type === 'COMPLETION') onNavigate('my-certificates', 'My Certificates')
+      }
+      setIsOpen(false)
+    }
+  }
 
   const handleMarkAsRead = async (id, e) => {
     e.stopPropagation()
@@ -150,8 +180,17 @@ export function NotificationDropdown() {
               notifications.map((notif) => (
                 <div
                   key={notif.id}
-                  className={`px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-3 ${
-                    !notif.is_read ? 'bg-indigo-50/40' : ''
+                  onClick={() => handleNotificationClick(notif)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleNotificationClick(notif)
+                    }
+                  }}
+                  className={`px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-3 cursor-pointer ${
+                    !notif.is_read ? 'bg-blue-50/40' : ''
                   }`}
                 >
                   <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-2xs">

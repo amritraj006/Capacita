@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import {
   BookOpen,
   CheckCircle2,
@@ -19,9 +19,25 @@ export function ModuleViewerModal({
   onToggleModule,
   onClose,
 }) {
+  useEffect(() => {
+    if (!activeEnrollment) return
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        onClose()
+      } else if (e.key === 'ArrowLeft' && activeModuleIndex > 0) {
+        setActiveModuleIndex((prev) => prev - 1)
+      } else if (e.key === 'ArrowRight' && activeModuleIndex < modules.length - 1) {
+        setActiveModuleIndex((prev) => prev + 1)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [activeEnrollment, activeModuleIndex, modules.length, onClose, setActiveModuleIndex])
+
   if (!activeEnrollment) return null
 
   const currentModule = modules[activeModuleIndex]
+  const isCourseCompleted = (activeEnrollment.progress_percentage || 0) === 100 && modules.length > 0
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
@@ -221,24 +237,35 @@ export function ModuleViewerModal({
               </div>
             )}
 
-            <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-              <button
-                type="button"
-                disabled={activeModuleIndex <= 0}
-                onClick={() => setActiveModuleIndex((prev) => prev - 1)}
-                className="px-3 py-1.5 text-xs font-medium text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-              >
-                Previous Module
-              </button>
-
-              <button
-                type="button"
-                disabled={activeModuleIndex >= modules.length - 1}
-                onClick={() => setActiveModuleIndex((prev) => prev + 1)}
-                className="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 disabled:opacity-40 cursor-pointer"
-              >
-                Next Module
-              </button>
+            <div className="mt-8 pt-4 border-t border-slate-100 space-y-3">
+              {isCourseCompleted && (
+                <div className="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-between gap-2">
+                  <span className="font-medium">
+                    All modules in this course are complete. Check My Assessments or My Certificates for next steps.
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  disabled={activeModuleIndex <= 0}
+                  onClick={() => setActiveModuleIndex((prev) => prev - 1)}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-600 border border-slate-200 rounded-md hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                >
+                  Previous Module
+                </button>
+                <span className="hidden sm:inline text-[11px] text-slate-400">
+                  Use &larr; / &rarr; arrow keys to navigate
+                </span>
+                <button
+                  type="button"
+                  disabled={activeModuleIndex >= modules.length - 1}
+                  onClick={() => setActiveModuleIndex((prev) => prev + 1)}
+                  className="px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 rounded-md hover:bg-blue-50 disabled:opacity-40 cursor-pointer"
+                >
+                  Next Module
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { ROLE_NAVIGATION } from './navigationConfig'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { useAuth } from '../context/AuthContext'
 import { ChangePasswordModal } from '../pages/auth/ChangePasswordModal'
+import { QuickJumpModal } from '../components/QuickJumpModal'
 
 export function AppShell({
   activeRole,
@@ -15,9 +16,21 @@ export function AppShell({
   const { user, logout } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false)
 
   const currentRole = activeRole || user?.role || 'EMPLOYEE'
   const currentRoleConfig = ROLE_NAVIGATION[currentRole] || ROLE_NAVIGATION.EMPLOYEE
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setQuickJumpOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const displayName = user
     ? `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email
@@ -46,7 +59,10 @@ export function AppShell({
         <Header
           breadcrumbs={breadcrumbs}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onOpenQuickJump={() => setQuickJumpOpen(true)}
+          onNavigate={onNavItemClick}
           user={user}
+          role={currentRole}
           roleName={currentRoleConfig.roleName}
           displayName={displayName}
           userInitials={userInitials}
@@ -59,6 +75,14 @@ export function AppShell({
           <div className="max-w-7xl mx-auto space-y-6">{children}</div>
         </main>
       </div>
+
+      <QuickJumpModal
+        isOpen={quickJumpOpen}
+        onClose={() => setQuickJumpOpen(false)}
+        roleConfig={currentRoleConfig}
+        onNavigate={onNavItemClick}
+        onChangePassword={() => setPasswordModalOpen(true)}
+      />
 
       <ChangePasswordModal
         isOpen={passwordModalOpen}

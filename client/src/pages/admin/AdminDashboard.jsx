@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { Plus, ClipboardCheck, GraduationCap } from 'lucide-react'
 import { dashboardApi } from '../../api/dashboard'
 import {
   PageHeader,
@@ -7,6 +8,8 @@ import {
   CardTitle,
   CardDescription,
   Badge,
+  Button,
+  SearchBar,
   Table,
   TableHeader,
   TableBody,
@@ -47,6 +50,8 @@ export function AdminDashboard({ onNavigate }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [activityTypeFilter, setActivityTypeFilter] = useState('ALL')
+  const [activitySearch, setActivitySearch] = useState('')
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -64,6 +69,20 @@ export function AdminDashboard({ onNavigate }) {
   useEffect(() => {
     loadDashboard()
   }, [loadDashboard])
+
+  const recent_activities = data?.recent_activities || []
+
+  const filteredActivities = useMemo(() => {
+    const q = activitySearch.trim().toLowerCase()
+    return recent_activities.filter((act) => {
+      if (activityTypeFilter !== 'ALL' && act.type !== activityTypeFilter) return false
+      if (!q) return true
+      return (
+        (act.title || '').toLowerCase().includes(q) ||
+        (act.description || '').toLowerCase().includes(q)
+      )
+    })
+  }, [recent_activities, activityTypeFilter, activitySearch])
 
   if (loading) {
     return (
@@ -86,7 +105,6 @@ export function AdminDashboard({ onNavigate }) {
     total_training_programs = 0,
     total_active_enrollments = 0,
     completed_training_programs = 0,
-    recent_activities = [],
   } = data || {}
 
   return (
@@ -94,6 +112,36 @@ export function AdminDashboard({ onNavigate }) {
       <PageHeader
         title="Administration Overview"
         description="Organization-wide training, enrollment, and completion metrics."
+        actions={
+          onNavigate && (
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={ClipboardCheck}
+                onClick={() => onNavigate('trainer-applications', 'Trainer Applications')}
+              >
+                Applications
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={GraduationCap}
+                onClick={() => onNavigate('training', 'Training Programs')}
+              >
+                Programs
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={Plus}
+                onClick={() => onNavigate('employees', 'Employees')}
+              >
+                Manage Employees
+              </Button>
+            </>
+          )
+        }
       />
 
       {/* Unified Summary Strip */}
@@ -136,19 +184,40 @@ export function AdminDashboard({ onNavigate }) {
         />
       </div>
 
-      {/* Recent Training Activities Table */}
+      {/* Recent Training Activities Table with Interactive Filters */}
       <Card>
-        <CardHeader className="flex items-center justify-between">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <CardTitle>Recent Activity</CardTitle>
             <CardDescription>Latest enrollment, assessment, and certification records</CardDescription>
           </div>
-          <span className="text-xs text-slate-400 tabular-nums">
-            {recent_activities.length} entries
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center rounded-md bg-slate-100 p-0.5 text-[11px] font-medium">
+              {['ALL', 'ENROLLMENT', 'ASSESSMENT', 'CERTIFICATE'].map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setActivityTypeFilter(type)}
+                  className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                    activityTypeFilter === type
+                      ? 'bg-white text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {type === 'ALL' ? 'All' : type.charAt(0) + type.slice(1).toLowerCase()}
+                </button>
+              ))}
+            </div>
+            <SearchBar
+              value={activitySearch}
+              onChange={setActivitySearch}
+              placeholder="Filter activity..."
+              className="w-44"
+            />
+          </div>
         </CardHeader>
 
-        {recent_activities && recent_activities.length > 0 ? (
+        {filteredActivities.length > 0 ? (
           <Table>
             <TableHeader>
               <TableRow>
@@ -159,7 +228,7 @@ export function AdminDashboard({ onNavigate }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recent_activities.map((act) => (
+              {filteredActivities.map((act) => (
                 <TableRow key={act.id}>
                   <TableCell>
                     <Badge
@@ -193,8 +262,12 @@ export function AdminDashboard({ onNavigate }) {
           </Table>
         ) : (
           <EmptyState
-            title="No activity recorded yet"
-            description="Enrollments, assessments, and certificates will appear here."
+            title="No matching activity"
+            description={
+              recent_activities.length > 0
+                ? 'Try clearing your activity filter or search query.'
+                : 'Enrollments, assessments, and certificates will appear here.'
+            }
           />
         )}
       </Card>

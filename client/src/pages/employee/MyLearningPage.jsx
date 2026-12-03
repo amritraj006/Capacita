@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import {
   BookOpen,
   GraduationCap,
@@ -18,6 +18,7 @@ import {
   Card,
   Badge,
   Button,
+  SearchBar,
   EmptyState,
   ErrorState,
   Skeleton,
@@ -28,6 +29,8 @@ export function MyLearningPage() {
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState({ enrolled_courses: [], enrolled_programs: [] })
   const [activeTab, setActiveTab] = useState('courses')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('ALL')
   const [error, setError] = useState(null)
 
   const [activeEnrollment, setActiveEnrollment] = useState(null)
@@ -129,6 +132,35 @@ export function MyLearningPage() {
   const courses = data.enrolled_courses || []
   const programs = data.enrolled_programs || []
 
+  const filteredCourses = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return courses.filter((e) => {
+      if (statusFilter === 'COMPLETED' && e.status !== 'COMPLETED') return false
+      if (statusFilter === 'IN_PROGRESS' && e.status === 'COMPLETED') return false
+      if (!q) return true
+      const c = e.course_details || {}
+      return (
+        (c.title || '').toLowerCase().includes(q) ||
+        (c.code || '').toLowerCase().includes(q) ||
+        (c.category || '').toLowerCase().includes(q)
+      )
+    })
+  }, [courses, searchQuery, statusFilter])
+
+  const filteredPrograms = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return programs.filter((e) => {
+      if (statusFilter === 'COMPLETED' && e.status !== 'COMPLETED') return false
+      if (statusFilter === 'IN_PROGRESS' && e.status === 'COMPLETED') return false
+      if (!q) return true
+      const p = e.program_details || {}
+      return (
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.code || '').toLowerCase().includes(q)
+      )
+    })
+  }, [programs, searchQuery, statusFilter])
+
   const totalAssigned = courses.length + programs.length
   const completedCount =
     courses.filter((c) => c.status === 'COMPLETED').length +
@@ -180,33 +212,64 @@ export function MyLearningPage() {
         />
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center border-b border-slate-200 gap-6">
-        <button
-          type="button"
-          onClick={() => setActiveTab('courses')}
-          className={`pb-3 text-xs font-semibold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'courses'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>Assigned Courses ({courses.length})</span>
-        </button>
+      {/* Tabs + Interactive Search & Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-2">
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab('courses')}
+            className={`pb-2 text-xs font-semibold border-b-2 flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'courses'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Assigned Courses ({courses.length})</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('programs')}
-          className={`pb-3 text-xs font-semibold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'programs'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <GraduationCap className="w-4 h-4" />
-          <span>Training Programs ({programs.length})</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('programs')}
+            className={`pb-2 text-xs font-semibold border-b-2 flex items-center gap-2 transition cursor-pointer ${
+              activeTab === 'programs'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>Training Programs ({programs.length})</span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center rounded-md bg-slate-100 p-0.5 text-[11px] font-medium">
+            {[
+              { id: 'ALL', label: 'All' },
+              { id: 'IN_PROGRESS', label: 'In Progress' },
+              { id: 'COMPLETED', label: 'Completed' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setStatusFilter(f.id)}
+                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                  statusFilter === f.id
+                    ? 'bg-white text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Filter by title or code..."
+            className="w-48"
+          />
+        </div>
       </div>
 
       {error && <ErrorState message={error} onRetry={loadData} />}
@@ -218,17 +281,21 @@ export function MyLearningPage() {
           ))}
         </div>
       ) : activeTab === 'courses' ? (
-        courses.length === 0 ? (
+        filteredCourses.length === 0 ? (
           <Card className="p-10">
             <EmptyState
               icon={BookOpen}
-              title="No Enrolled Courses Found"
-              description="You are currently not enrolled in any individual courses. Check your Training Programs tab or contact your administrator."
+              title={courses.length === 0 ? 'No Enrolled Courses Found' : 'No Matching Courses'}
+              description={
+                courses.length === 0
+                  ? 'You are currently not enrolled in any individual courses. Check your Training Programs tab or contact your administrator.'
+                  : 'Try clearing your search or status filter.'
+              }
             />
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {courses.map((enrollment) => {
+            {filteredCourses.map((enrollment) => {
               const course = enrollment.course_details || {}
               const pct = enrollment.progress_percentage || 0
               const isCompleted = enrollment.status === 'COMPLETED'
@@ -297,17 +364,21 @@ export function MyLearningPage() {
             })}
           </div>
         )
-      ) : programs.length === 0 ? (
+      ) : filteredPrograms.length === 0 ? (
         <Card className="p-10">
           <EmptyState
             icon={GraduationCap}
-            title="No Scheduled Training Programs"
-            description="You are not enrolled in any training programs at this time."
+            title={programs.length === 0 ? 'No Scheduled Training Programs' : 'No Matching Programs'}
+            description={
+              programs.length === 0
+                ? 'You are not enrolled in any training programs at this time.'
+                : 'Try clearing your search or status filter.'
+            }
           />
         </Card>
       ) : (
         <div className="space-y-4">
-          {programs.map((enrollment) => {
+          {filteredPrograms.map((enrollment) => {
             const prog = enrollment.program_details || {}
             return (
               <Card key={enrollment.id} className="p-5">
