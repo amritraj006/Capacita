@@ -32,6 +32,8 @@ class AssessmentPermission(permissions.BasePermission):
             return is_trainer_approved(request.user)
 
         if request.user.role == 'EMPLOYEE':
+            if view.action == 'submit':
+                return obj.is_active
             return obj.is_active and request.method in permissions.SAFE_METHODS
 
         return False
